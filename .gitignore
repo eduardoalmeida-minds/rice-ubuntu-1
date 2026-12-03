@@ -1,0 +1,15 @@
+# Never commit local state, credentials, or certificates.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.ovpn
+*.crt
+*.cer
+*.token
+*.log
+backups/
+.local/
+.DS_Store

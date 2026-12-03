@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
+
+if (( $# > 1 )); then die 'Usage: bash scripts/rollback.sh [snapshot-name]'; fi
+if (( $# == 1 )); then
+    name="$1"
+else
+    [[ -f "$state/latest" ]] || die 'No apply snapshot found.'
+    name="$(cat -- "$state/latest")"
+fi
+[[ "$name" =~ ^[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{8}$ ]] || die 'Invalid snapshot name.'
+backup="$backups/$name"
+[[ -d "$backup" && ! -L "$backup" && -f "$backup/hyprland.conf" ]] || die "Snapshot not found: $backup"
+# Preserve the current state too, without changing the selected rollback target.
+safety="$(snapshot)" || die 'Could not back up current state; rollback aborted.'
+restore "$backup" || die "Restore failed. Pre-rollback snapshot: $safety"
+printf 'Restored %s (pre-rollback state saved to %s).\n' "$backup" "$safety"
+if live_session; then
+    reload_and_check || die 'Files restored, but reload check failed. Log out and back in.'
+else
+    printf 'No live Hyprland session in this shell. Log out and back in to load the restored configuration.\n'
+fi
