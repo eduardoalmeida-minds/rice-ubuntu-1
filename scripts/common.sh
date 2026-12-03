@@ -21,7 +21,7 @@ flock -n 9 || die 'Another rice apply or rollback is running.'
 
 atomic_copy() {
     local src="$1" dst="$2" tmp
-    tmp="$(mktemp -- "$config_dir/.rice-copy.XXXXXXXX")"
+    tmp="$(mktemp -- "$config_dir/.rice-copy.XXXXXXXX")" || return 1
     if ! cp -p -- "$src" "$tmp" || ! mv -f -- "$tmp" "$dst"; then
         rm -f -- "$tmp"
         return 1
@@ -30,7 +30,7 @@ atomic_copy() {
 
 snapshot() {
     local dir
-    dir="$(mktemp -d -- "$backups/$(date +%Y%m%d-%H%M%S)-XXXXXXXX")"
+    dir="$(mktemp -d -- "$backups/$(date +%Y%m%d-%H%M%S)-XXXXXXXX")" || return 1
     cp -p -- "$main" "$dir/hyprland.conf" || return 1
     if [[ -e "$overlay" ]]; then
         [[ -f "$overlay" ]] || return 1

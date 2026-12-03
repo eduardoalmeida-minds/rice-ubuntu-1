@@ -2,6 +2,10 @@
 
 Personal Ubuntu / Hyprland dotfiles. GitHub is the source of truth; the laptop pulls and applies reviewed changes. Target: Ubuntu 26.04.1 LTS, Hyprland 0.53.3 (hyprlang, not Lua).
 
+## Start here
+
+For AI coding agents, [AGENTS.md](AGENTS.md) is mandatory. Read [architecture](docs/ARCHITECTURE.md), [confirmed decisions](docs/DECISIONS.md), [current status](docs/STATUS.md), [component inventory](docs/COMPONENTS.md), and [roadmap](docs/ROADMAP.md) before making changes. Visual references and open choices are tracked in [design notes](docs/DESIGN.md).
+
 ## First installation (as your normal user)
 
 If needed, install Git and GitHub CLI with `sudo apt install git gh`, then authenticate using `gh auth login` and `gh auth setup-git` (or use an existing SSH configuration).
@@ -23,6 +27,15 @@ git pull --ff-only && bash scripts/apply.sh
 
 To download without applying: `git pull --ff-only`.
 
+## Diagnostics and tests
+
+```bash
+bash scripts/check.sh
+bash tests/deployment.sh
+```
+
+The diagnostic reads current configuration/runtime information without applying changes. The tests run in temporary directories with mocked hyprctl; they do not test the actual desktop. See [acceptance tests](docs/TESTING.md).
+
 ## Recovery
 
 ```bash
@@ -42,4 +55,4 @@ Rollback restores the main config and managed overlay from the most recent apply
 - Firefox and Nautilus are provisional shortcuts; if not installed, those shortcuts won't launch anything.
 - This initial configuration requires testing on the actual laptop. See [test checklist](docs/TESTING.md).
 
-See [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), and [changelog](CHANGELOG.md).
+See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHANGELOG.md) for history.

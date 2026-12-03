@@ -1,18 +1,27 @@
 # Roadmap
 
-- [x] 01: Desktop foundation (Hyprland installed and launched; configerrors empty on original config).
-- [ ] 02: Window behavior (configuration committed; laptop acceptance testing pending).
-- [ ] 03: Color palette and visual identity.
-- [ ] 04: Wallpaper.
-- [ ] 05: Borders, gaps, blur and animations.
-- [ ] 06: Status bar.
-- [ ] 07: Fonts, icons and cursor.
-- [ ] 08: Terminal, shell and prompt.
-- [ ] 09: Launcher and dock.
-- [ ] 10: Notifications and control center.
-- [ ] 11: Widgets, music integration and status workspace.
-- [ ] 12: Application-specific theming and placement rules.
-- [ ] 13: Lock screen, idle management, login and boot (locker/idle security should be prioritized before using Hyprland unattended).
-- [ ] 14: Dotfiles, backups and reproducibility.
+Phases use the following numbering from the architecture milestone onward. The older changelog references retain their historical numbering. See STATUS.md for live state.
 
-Workflow: agree on choices, commit changes, pull and apply, test on laptop, then mark the phase complete.
+| Phase | Focus | Exit condition |
+|---|---|---|
+| 00 | Project architecture | Agent rules, docs, reversible deployment tests |
+| 01 | Desktop foundation | Hyprland runs, GNOME fallback preserved |
+| 02 | Window behavior | Approved behavior and pt-BR keyboard accepted on device |
+| 03 | Session security | Locker/idle tested before unattended use |
+| 04 | Visual identity | Palette and direction chosen |
+| 05 | Wallpaper | Type, assets, service chosen |
+| 06 | Window appearance | Gaps, borders, rounding, blur, shadow chosen |
+| 07 | Animations | Window/workspace transitions chosen |
+| 08 | Status bar | Technology, layout, modules chosen |
+| 09 | Typography | Fonts, icons, cursor |
+| 10 | Terminal | Emulator, shell, prompt, appearance |
+| 11 | Launcher and dock | Application navigation |
+| 12 | Notifications | Notification center and quick settings |
+| 13 | Status workspace | Dashboard and widgets |
+| 14 | Media | Music integration and visualizer |
+| 15 | Application theming | GTK, Qt, browser, IDE, file manager |
+| 16 | Productivity | Clipboard, screenshots, application routing |
+| 17 | System appearance | Login screen and boot (optional, explicit approval) |
+| 18 | Optimization | Performance, battery, reproducibility |
+
+Dependency order: validate existing foundation, secure session, establish theme, then visual components and productivity. Phases can be reordered explicitly by the owner. For each phase: approve decisions, implement, test, pull/apply, obtain owner acceptance, update STATUS.md. No later phase starts automatically.

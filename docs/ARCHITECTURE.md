@@ -1,0 +1,57 @@
+# Architecture
+
+## Goals and boundaries
+A modular, inspectable, reversible rice managed in Git, intended for AI-assisted iterative development. Ubuntu remains the base OS and GNOME is the recovery desktop. Hyprland is a separate Wayland session. This project does not manage system-wide configuration, drivers, network/VPN, account credentials, packages or boot settings today.
+
+## Current architecture (implemented)
+```text
+GitHub main -> local checkout -> scripts/apply.sh
+                                    |
+                                    +-- config/hypr/conf/*.conf (ordered)
+                                    |       |
+                                    |       v
+                                    |   generated rice-ubuntu-1.conf
+                                    |
+                                    +-- local pre-apply snapshot
+                                    +-- append one managed source to hyprland.conf
+                                    +-- hyprctl reload + configerrors
+                                    +-- restore pre-apply files on failure
+
+Hyprland -> existing base configuration + generated overlay
+GNOME/GDM -> unchanged
+```
+
+The repo stores source files, not live state. The user's existing hyprland.conf remains the base. A generated overlay is loaded last and overrides only managed choices. Other local rules may interact with these choices; config validity does not prove all effective behavior. The laptop is the integration test environment.
+
+| Module | Owns |
+|---|---|
+| 10-monitors.conf | Internal panel mode and scaling |
+| 20-input-layout.conf | Keyboard layout, focus, Dwindle settings |
+| 30-workspaces.conf | Numeric workspace names and persistence |
+| 40-keybindings.conf | Explicit shortcut overrides and reserved keys |
+
+All modules are hyprlang, not Lua. Read in lexicographic order; new modules must have one clear responsibility and avoid duplicate settings. Keep input/layout settings together for now. Workspace IDs 1-10 are the contract for the future bar and app routing. Avoid hardcoding duplicate maps in multiple places where a single source can suffice.
+
+## Deployment contract
+- Entry points: scripts/apply.sh (live session, target version), scripts/rollback.sh (live or TTY), scripts/check.sh (diagnostics). scripts/common.sh is shared mutation logic.
+- Source root is resolved relative to the scripts, not the current working directory.
+- Live config: `$XDG_CONFIG_HOME/hypr` or `~/.config/hypr`. Installer manages `rice-ubuntu-1.conf` and a single marked source line in `hyprland.conf`.
+- State: `$XDG_STATE_HOME/rice-ubuntu-1` or `~/.local/state/rice-ubuntu-1`. Snapshots are private and local; latest records the most recent pre-apply snapshot.
+- Before modifying files, build the overlay and capture both original files if present. The scripts use a lock, temporary files, and per-file replacement. This is not an atomic multi-file transaction or crash-safe journal; interrupted updates can require TTY rollback. They do not install dependencies or run as root.
+- Reload and inspect configuration errors; if validation fails, restore the snapshot. Rollback restores files, not application runtime state, package versions or Git history.
+- Automated tests use a temporary fake HOME/XDG and mocked hyprctl; they exercise deployment mechanics, not Hyprland parsing or visual behavior.
+
+## Future architecture (not implemented)
+```text
+config/<chosen-component>/   Component-native configuration
+assets/                     Approved, licensed wallpapers/icons
+themes/                     Shared palette/tokens once selected
+scripts/                    Deployment, verification and rollback
+tests/                      Isolated automated tests
+docs/                       Architecture, decisions, state and procedures
+```
+
+Possible component roles: compositor, status bar, wallpaper service, notifications, launcher, terminal, lock/idle, widgets, themes. Select actual applications in each phase; do not create placeholder directories for undecided tools. Maintain one owner per managed destination, add a dependency/preflight contract for each new component, and extend snapshot/restore coverage before deployment. Keep privileged dependency installation explicit. Prefer native configuration to a custom framework. No automatic application routing, shared theme generator, multi-component deployment or package management is currently implemented.
+
+## Workflow
+Owner chooses -> agent records decision -> implements approved change -> tests isolated mechanics -> commits to GitHub -> owner pulls/applies -> laptop acceptance -> status updated. See AGENTS.md and TESTING.md.

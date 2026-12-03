@@ -7,6 +7,9 @@
 - Laptop panel eDP-1, 1920x1200 at 165 Hz, 125% scaling.
 - Dedicated workspaces in order: status, browser, development, terminal, media, communications, others.
 - Custom keyboard shortcuts, especially Super+T for terminal and Super+Q for closing windows.
+- Brazilian Portuguese keyboard in Hyprland: XKB `br`, default ABNT2 variant. Do not change GNOME, console, or system-wide layout.
+- GitHub is the source of truth. The laptop pulls and applies changes; AI agents maintain project code, docs and tests. Owner makes functional and aesthetic decisions.
+- Preserve a simple, modular, reversible deployment architecture; no blind third-party installs. Session security before unattended use.
 - Keep current Intel/NVIDIA PRIME on-demand drivers; don't force GPU selection without evidence.
 
 ## Workspace mapping
@@ -51,9 +54,15 @@ Workspace 7 is provisionally reserved for files; 8-10 are miscellaneous. All ten
 
 Original Super+C (close) and Super+M (exit) are intentionally retired. Other original bindings not explicitly overridden are preserved.
 
+## Provisional implementation choices
+
+Persistent workspace labels, Files workspace 7, Kitty, Firefox and Nautilus bindings are initial defaults, subject to owner acceptance. No dedicated routing or application theming is implemented. The existing base config remains local and untouched except for the managed source directive.
+
 ## Deferred decisions
 
 Colors, wallpaper, border/gap styling, opacity, animations, status bar, fonts, icon theme, cursor, terminal, shell, prompt, launcher, notifications, widgets, media, application themes, automatic app placement, lock screen, idle management, boot/login screen.
+
+See DESIGN.md for inspiration only, COMPONENTS.md for inventory, STATUS.md for current evidence and ROADMAP.md for sequencing.
 
 ## Documentation for installed version
 
