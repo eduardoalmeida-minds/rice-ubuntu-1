@@ -35,7 +35,7 @@ printf '#!/bin/bash\necho hypridle v0.1.7\n' > "$tmp/bin/hypridle"
 printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/brightnessctl"
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/playerctl"
 chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh)
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -79,7 +79,7 @@ for f in "${session_files[@]}"; do
 done
 ! grep -q '@CONFIG_DIR@' "$overlay"
 grep -Fq 'bind = SUPER, L, exec,' "$overlay"
-grep -Fq 'bind = SUPER SHIFT, L, exec,' "$overlay"
+grep -Fq 'bind = SUPER SHIFT, code:46, exec,' "$overlay"
 quick="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock.conf"
 visual="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-visual.conf"
 bg="$(sed -n 's/^    path = .*\/lock-/lock-/p' "$visual" | head -n 1)"
@@ -91,6 +91,10 @@ grep -Fxq '    immediate_render = false' "$visual"
 grep -Fxq '    immediate_render = true' "$quick"
 grep -Fxq '    enabled = true' "$visual"
 grep -Fxq '    enabled = false' "$quick"
+grep -Fxq '    animation = fadeIn, 1, 12, linear' "$visual"
+grep -Fxq '    animation = fadeOut, 1, 10, linear' "$visual"
+grep -Fq 'reload_cmd = python3 ' "$visual"
+[[ "$(find "$state/assets" -maxdepth 1 -type f -name 'media-blank-*.png' | wc -l)" == 1 ]]
 for f in "${session_files[@]}"; do
     if grep -Eq '@[A-Z_]+@' "$XDG_CONFIG_HOME/hypr/$f"; then echo "Unresolved token: $f" >&2; exit 1; fi
 done

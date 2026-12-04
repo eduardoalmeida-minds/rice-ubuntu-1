@@ -18,13 +18,20 @@ done
 if python3 -c 'import PIL' >/dev/null 2>&1; then echo 'python3-pil: present'; else echo 'python3-pil: missing'; fi
 if [[ -r "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg" ]]; then echo 'Lock wallpaper: present'; else echo 'Lock wallpaper: missing (solid fallback)'; fi
 printf '\n=== Managed files ===\n'
-for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh; do
+for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi
 printf '\n=== Session security ===\n'
 if pgrep -u "$UID" -x hypridle >/dev/null; then echo 'hypridle: running'; else echo 'hypridle: not running (manual trial only)'; fi
 [[ ! -r /etc/pam.d/hyprlock ]] || echo 'Hyprlock PAM service: present'
+for mode in lock quick-lock auto-lock; do
+    log="${XDG_RUNTIME_DIR:-/nonexistent}/rice-ubuntu-1-$mode.log"
+    if [[ -r "$log" ]]; then
+        printf '\n--- Last %s launch ---\n' "$mode"
+        grep -E '^\[rice\]|Starting fade|onLockLocked|Skipping screencopy|Missing screenshot|Config has errors' "$log" || true
+    fi
+done
 printf '\n=== Hyprland ===\n'
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null && hyprctl monitors >/dev/null 2>&1; then
     for query in version configerrors monitors 'getoption general:layout' 'getoption input:follow_mouse' 'getoption input:kb_layout' 'getoption input:kb_variant' workspaces; do

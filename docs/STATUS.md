@@ -1,6 +1,6 @@
 # Current status — 2026-12-03
 
-Phase 03 revised lock screen committed; owner acceptance pending.
+Phase 03 widget refinement: owner likes the revised layout; weather/media/shortcut improvements committed, acceptance pending.
 
 | Item | State | Evidence / next action |
 |---|---|---|
@@ -8,9 +8,10 @@ Phase 03 revised lock screen committed; owner acceptance pending.
 | 01 Ubuntu/Hyprland foundation | Accepted | Hyprland 0.53.3, 1920x1200@165, DRM, explicit sync supported |
 | 02 Window behavior | Configuration verified; manual acceptance pending | 7f15bc2 check.sh: scale 1.25, dwindle, follow_mouse=0, br, 10 persistent workspaces; workspace 1 label was still numeric |
 | 03 Manual locking | Owner reported working before redesign | Previous visual trial manually launched: resources 7ms, session lock and PAM authentication logged; keyboard shortcut did not work and owner rejected appearance |
-| 03 Revised lock design | Implemented; acceptance pending | Inset reference geometry, local Pikachu wallpaper and localized blur; native manual crossfade and immediate fallback. Exact ordered desktop blur unavailable |
+| 03 Revised lock design | Implemented; acceptance pending | Owner approved general widget layout; requested weather reposition and media card that persists while paused. Both animation modes look alike and Shift shortcut still fails on laptop. Physical L binding and longer native fade are attempted fixes; not verified. |
 | 03 Idle policy | Configured; untested | Foreground only; no autostart; balanced dim/lock/DPMS/battery suspend |
-| Weather | Placeholder | Provider and location undecided |
+| Weather | Placeholder, moved above profile | Provider and location undecided |
+| Media | New rounded player card | Owner confirmed prior controls work with Firefox but disappeared on pause. Mock-tested Playing/Paused/Stopped, toggle, card and no remote art; real rendering pending |
 | 04+ Visual identity | Pending | See DESIGN.md and ROADMAP.md |
 
 ## Evidence and remaining checks
@@ -19,7 +20,9 @@ The owner explicitly rejected third-party repositories/source-build workarounds 
 
 ## Next actions
 
-1. Install python3-pil through APT, pull/apply, and try the normal Super+L animated locker and immediate fallback. Test the visual proportions, actual wallpaper, native transitions and wrong/correct password.
-2. Finish Phase 02 outstanding manual tests.
-3. Test idle policy in a foreground terminal after manual locking is confirmed. Validate wake/lid/AC/battery/inhibitor behavior before enabling autostart. Do not leave an unvalidated session unattended.
-4. Choose weather provider/location and later global visual identity. Exact staged animation remains deferred unless a supported native option becomes available.
+1. Pull/apply, test weather placement and media card while playing, paused, resumed and stopped in Firefox. Compare normal and immediate lock, collect per-mode logs using check.sh. The physical-code shortcut change is unverified; native fades may still be visually indistinguishable. No exact sequential blur implemented.
+2. Finish Phase 02 manual checks.
+3. Test idle policy in foreground only after manual and fallback lock acceptance. Do not leave the unvalidated session unattended.
+4. Choose weather source/location and global visual identity later.
+
+The media helper was tested with fake MPRIS metadata and synthetic rendering; actual Firefox MPRIS, image reload, clickable overlays, artwork availability, and fade timing require device testing. No new package dependencies. Deployment tests were extended, not yet rerun against the full updated tree.

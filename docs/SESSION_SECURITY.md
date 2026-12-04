@@ -34,7 +34,7 @@ Stop it with Ctrl+C when finished (after unlocking). A normal login does not sta
 - Local ~/.face (PNG/JPEG/WebP) if present at apply; otherwise generic avatar. The profile image is private and not copied into Git.
 - Date uses English abbreviations and correct ordinal suffix. Clock is 24h. Battery reads sysfs.
 - Weather is an offline placeholder until provider/location are approved. Cache path is `$XDG_CACHE_HOME/rice-ubuntu-1/weather` (default ~/.cache/rice-ubuntu-1/weather); planned writer format `23|cloudy` with clear/cloudy/rain/snow/fog/storm. No provider, automatic fetch, stale-data policy or location has been chosen. The initial reader is not a live weather service.
-- Media labels show previous/pause/next only while a player reports Playing. After pausing, controls disappear by design; resume via supported media keys or unlock. Only fixed MPRIS actions, no media metadata, arbitrary commands or remote input.
+- Media card remains visible for Playing and Paused. It shows title, artist, local cover art or generic icon, elapsed/total time and read-only progress; previous/play-pause/next target the selected player. Metadata is deliberately visible on the lock screen per owner request. Remote artwork is not downloaded. If the browser does not expose a capability it may ignore that action.
 - Initial color and Ubuntu Sans are provisional. Exact layout and widget rendering must be checked on the actual panel.
 
 ## Recovery and testing
@@ -58,6 +58,19 @@ To debug the normal manual shortcut, run the wrapper directly in a terminal or i
 
 The full-screen wallpaper comes from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg and is not copied into Git. The renderer prepares an opaque composited image with the localized blurred, tinted and rounded panel; missing/invalid wallpaper uses a solid fallback. Change the source file and rerun apply to regenerate. The generated image is content-addressed in the private state assets directory; keep it for rollback.
 
-Native 700ms fade-in and 500ms fade-out crossfade the captured desktop and wallpaper plus UI on one shared opacity timeline. Exact blur-first sequencing is unavailable in Hyprlock 0.9.2. The manual mode may acquire resources for up to two seconds before locking; no artificial delay or grace period is added. Test while attended and on a non-sensitive workspace, since native fades can reveal the previous screen. Quick and automatic paths avoid animation and use immediate render. No fake lock or authentication changes.
+Native 1200ms fade-in and 1000ms fade-out crossfade the captured desktop and wallpaper plus UI on one shared opacity timeline. Exact blur-first sequencing is unavailable in Hyprlock 0.9.2. The manual mode may acquire resources for up to two seconds before locking; no artificial delay or grace period is added. Test while attended and on a non-sensitive workspace, since native fades can reveal the previous screen. Quick and automatic paths avoid animation and use immediate render. No fake lock or authentication changes.
 
 Test the layout at 1920x1200/125%, wrong/correct password, transition in both directions, the immediate fallback and idle separately. The first rejected visual trial remains historical only. Idle is still not autostarted. Native implementation details: https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/renderer/widgets/Background.cpp and https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/renderer/Renderer.cpp .
+
+## Widget and shortcut refinement
+
+Super+Shift+L now binds the physical L key (code:46 in standard evdev XKB) instead of the shifted keysym. Super+L remains the normal lock. Check both profiles separately with the direct wrapper commands if necessary:
+
+```bash
+bash ~/.config/hypr/rice-ubuntu-1-session.sh lock
+bash ~/.config/hypr/rice-ubuntu-1-session.sh quick-lock
+```
+
+After shortcut attempts, use scripts/check.sh or inspect $XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log and $XDG_RUNTIME_DIR/rice-ubuntu-1-quick-lock.log. They include the requested mode and selected config path. The physical-code change and longer linear fades are an attempted fix, not a confirmed resolution. If no quick-lock log appears, the shortcut never reached the wrapper. If both launch correctly but look the same, native screencopy/opacity behavior needs investigation; do not add artificial pre-lock sleeps. Exact staged blur is unsupported. Test with nonsensitive content.
+
+Test Firefox YouTube: play, lock, pause, wait for play icon and retained card, resume, check elapsed/progress. Previous/next may be unsupported by a single video or playlist. Stop/close the player and ensure card hides when MPRIS no longer reports Playing or Paused. Media artwork is drawn from local file URI only; online covers show the generic music tile. Private runtime card files are removed when the wrapper exits. No daemon or network dependency added.

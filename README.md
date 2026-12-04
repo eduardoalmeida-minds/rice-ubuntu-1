@@ -40,6 +40,7 @@ To download without applying: `git pull --ff-only`.
 ```bash
 bash scripts/check.sh
 python3 tests/lock_background.py
+python3 tests/lock_media.py
 bash tests/deployment.sh
 ```
 
@@ -69,3 +70,5 @@ See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHAN
 ## Lock screen
 
 Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg with an inset rounded frosted module. Rerun apply after changing the image. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Idle autostart remains disabled.
+
+The lock screen now includes a local player card which stays present when playback is paused. Track information and local artwork are visible while locked. Weather sits below the date. The quick-lock shortcut uses the physical L key code; `scripts/check.sh` reports available per-mode launch diagnostics. Native fade duration is extended for testing, not an exact staged blur.

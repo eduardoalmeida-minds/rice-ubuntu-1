@@ -47,3 +47,9 @@ See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or
 ## Lock wallpaper / native fades
 
 Run apply after changing ~/Pictures/Wallpapers/pikachu_wallpaper.jpg. Missing/unreadable files produce a solid fallback; install Ubuntu python3-pil if preflight fails. The local state/assets directory contains generated immutable images used by rollback snapshots. Do not delete images referenced by active configs or backups. For shortcut failures, test `bash ~/.config/hypr/rice-ubuntu-1-session.sh lock` in a terminal and inspect `$XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log` after a shortcut launch. Immediate fallback: `bash ~/.config/hypr/rice-ubuntu-1-session.sh quick-lock`. Native fading may briefly show the desktop snapshot; use quick lock when privacy is important.
+
+### Lock shortcut still fails / fades look the same
+
+Use `bash scripts/check.sh` after testing both. The new binding for Super+Shift+L uses code:46. If the quick-lock log is missing, inspect `hyprctl binds` and confirm the physical keycode/modifiers with Ubuntu-packaged wev if needed; do not remap the whole keyboard. If log exists, inspect the first mode/profile lines and errors. The immediate profile must disable animations, the manual profile must enable them; compare direct wrapper invocations. Native fades depend on screencopy resources and renderer timing, not a programmable staged blur. Avoid speculative driver changes.
+
+If media card does not appear, check `playerctl -l` and `playerctl status` while playing/paused. No HTTP artwork fetching is performed. Unknown length hides the progress bar; the elapsed label is still shown.

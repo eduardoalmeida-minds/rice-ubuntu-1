@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Refine lock widgets and media playback
+
+- Move weather between date and avatar, retain existing wallpaper and inset glass layout.
+- Add rounded media card with art fallback, title/artist, read-only progress/times and previous/play-pause/next. Keep paused sessions visible; hide when no active/paused player. No remote art or new packages.
+- Try physical L-key code for alternate lock, capture per-mode diagnostics from launch, extend native manual fades to 1.2s/1.0s. Real shortcut/animation results remain pending.
+- Extend managed-file rollback, docs and tests. Mock media helper test passed; full updated deployment suite not yet verified.
+
+
 ## 2026-12-03 — Redesign lock screen from floating glass reference
 
 - Replace the rejected screenshot-based panel with full-screen local Pikachu wallpaper and sharply bounded inset rounded glass. Render locally using official Ubuntu python3-pil; preserve immutable content-addressed images for rollback.

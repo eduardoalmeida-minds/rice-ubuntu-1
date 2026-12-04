@@ -23,7 +23,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Foreground trial config; install/test pending | hypridle.conf |
 | Brightness control | brightnessctl 0.5.1-3.1build1 candidate | Install/test pending | Idle dim/restore |
-| Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS playback-only labels |
+| Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS rounded card, local art, title/artist, read-only progress and native clickable controls (playing/paused) |
 | Weather | Local cache; provider/location undecided | Unavailable until configured | No lock-time network calls |
 | Lock wallpaper compositor | Python 3 + Ubuntu python3-pil | Implemented; install/acceptance pending | scripts/render-lock-background.py; local state/assets |
 | Advanced lock UI | Quickshell | Rejected for current project | Not available in owner's official APT sources |
@@ -33,6 +33,6 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Git for fetching; gh optional for private-repository authentication (SSH also works).
 - Bash, coreutils (cp, mv, mktemp, date, sha256sum, etc.), grep, flock (util-linux), hyprctl.
 - Kitty for terminal binding. Firefox/Nautilus bindings require those executables.
-- Python 3 and python3-pil from the official Ubuntu repositories are used only to generate the lock wallpaper during apply. No npm, Docker, or custom UI framework.
+- Python 3 and python3-pil from the official Ubuntu repositories generate the wallpaper during apply and render the local media card at lock time. No npm, Docker, or custom UI framework.
 - Version-match references: https://wiki.hypr.land/0.53.0/configuring/variables/, https://wiki.hypr.land/0.53.0/configuring/workspace-rules/, https://wiki.hypr.land/0.53.0/configuring/binds/, https://wiki.hypr.land/0.53.0/configuring/dwindle-layout/.
 - XKB: the installed symbols file (normally /usr/share/X11/xkb/symbols/br) defines the default Brazilian ABNT2 symbols. See https://xkeyboard-config.freedesktop.org/doc/symbols/.

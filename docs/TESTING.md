@@ -43,7 +43,7 @@ Record actual owner acceptance in STATUS.md. A successful mock suite or Git comm
 
 ## Phase 03 manual acceptance (pending)
 
-Follow SESSION_SECURITY.md in order. Check installed versions, no config errors, correct lock coverage and wrong/correct password behavior, clock/date, battery, local avatar or fallback, conditional media controls, solid background and native fades. Verify no keyboard indicator or private notifications. Test idle in foreground only after manual authentication succeeds: dim/restore, 5min lock, 8min DPMS off/on, 15min battery suspend, AC no inactivity suspend, media inhibitors, explicit suspend/wake and lid closure. Keep the machine attended until complete. Mock tests extend file ownership, session template installation and rollback coverage; they do not exercise PAM or actual compositor behavior.
+Follow SESSION_SECURITY.md in order. Check installed versions, no config errors, correct lock coverage and wrong/correct password behavior, clock/date, battery, local avatar or fallback, media controls for playing/paused players, solid background and native fades. Verify no keyboard indicator or private notifications. Test idle in foreground only after manual authentication succeeds: dim/restore, 5min lock, 8min DPMS off/on, 15min battery suspend, AC no inactivity suspend, media inhibitors, explicit suspend/wake and lid closure. Keep the machine attended until complete. Mock tests extend file ownership, session template installation and rollback coverage; they do not exercise PAM or actual compositor behavior.
 
 ### Revised wallpaper and transition acceptance
 
@@ -58,6 +58,10 @@ On the actual laptop:
 - Confirm the local Pikachu image is used full-screen, unblurred outside the inset panel and smoothly blurred inside it. Compare inset, width, height, large corners and spacing with the latest reference.
 - Super+L starts the native manual fade, wrong password is rejected, correct password unlocks and the fade reverses. No separate timed blur stage is claimed.
 - Super+Shift+L or direct quick-lock command locks immediately, with no fade.
-- Confirm clock/date, avatar, username/password, weather placeholder, battery and conditional media controls. The keyboard layout label stays absent.
+- Confirm clock/date, avatar, username/password, weather placeholder, battery and media controls for playing/paused players. The keyboard layout label stays absent.
 - Test at the target 1920x1200/125%; other aspect ratios and monitor hotplug require real checks.
 - Proceed to foreground idle validation only after the manual/fallback paths work.
+
+### Media card and alternate binding
+
+Run `python3 tests/lock_media.py` for fake player metadata, local-art/remote-art fallback, transparent inactive state, pause/resume and fixed action targeting. Then run deployment tests. Actual acceptance: verify weather is below date and above avatar, play a YouTube track in Firefox, pause on lock screen, observe retained card and play icon, resume, observe progress, close the player and verify disappearance. Verify the real UI card never covers the password field. Test no metadata/unknown length and local art when available. Browser controls and progress may be limited by MPRIS. Test both lock modes from a safe workspace, check logs for requested mode/profile and native fade messages; physical-code keybind and animation timings remain unverified. Idle testing remains separate.

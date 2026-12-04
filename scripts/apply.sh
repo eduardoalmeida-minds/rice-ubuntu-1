@@ -52,6 +52,18 @@ if [[ -e "$background" || -L "$background" ]]; then
 else
     mv -- "$stage/lock-background.png" "$background"
 fi
+# Immutable transparent initial media card; no media query during deployment.
+python3 "$repo_dir/config/hypr/session/rice-ubuntu-1-media.py" blank "$stage/media-blank.png"
+blank_digest="$(sha256sum "$stage/media-blank.png")"
+blank_digest="${blank_digest%% *}"
+[[ "$blank_digest" =~ ^[a-f0-9]{64}$ ]] || die 'Invalid blank image digest.'
+media_blank="$assets/media-blank-$blank_digest.png"
+if [[ -e "$media_blank" || -L "$media_blank" ]]; then
+    [[ -f "$media_blank" && ! -L "$media_blank" ]] || die "Invalid media blank asset: $media_blank"
+    cmp -s -- "$stage/media-blank.png" "$media_blank" || die 'Cached blank image does not match its digest.'
+else
+    mv -- "$stage/media-blank.png" "$media_blank"
+fi
 # Old snapshots retain their immutable asset paths. No wallpaper or screenshot enters Git.
 profile_widget=""
 if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then
@@ -72,11 +84,13 @@ for name in "${extra_files[@]}"; do
             ;;
     esac
     content="${content//@LOCK_BACKGROUND@/$background}"
+    content="${content//@MEDIA_BLANK@/$media_blank}"
     content="${content//@CONFIG_DIR@/$config_dir}"
     content="${content//@PROFILE_WIDGET@/$profile_widget}"
     if [[ "$content" =~ @[A-Z_]+@ ]]; then die "Unresolved template token in $name"; fi
     printf '%s\n' "$content" > "$stage/$name"
     if [[ "$name" == *.sh ]]; then bash -n "$stage/$name" || die "Invalid script: $name"; fi
+    if [[ "$name" == *.py ]]; then python3 -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$stage/$name" || die "Invalid Python script: $name"; fi
 done
 cp -p -- "$main" "$stage/hyprland.conf"
 if ! grep -Fxq -- "$marker" "$main"; then

@@ -2,18 +2,6 @@
 # rice-ubuntu-1: managed session file
 set -euo pipefail
 export LC_ALL=C
-playing() {
-    command -v playerctl >/dev/null || return 1
-    local p
-    while IFS= read -r p; do
-        [[ -n "$p" ]] || continue
-        if [[ "$(timeout 2 playerctl --player="$p" status 2>/dev/null || true)" == Playing ]]; then
-            printf '%s\n' "$p"
-            return 0
-        fi
-    done < <(timeout 2 playerctl -l 2>/dev/null || true)
-    return 1
-}
 case "${1:-}" in
     date)
         day="$(date +%-d)"
@@ -53,15 +41,6 @@ case "${1:-}" in
             fi
         fi
         printf 'Weather unavailable\n'
-        ;;
-    previous-label|pause-label|next-label)
-        if playing >/dev/null; then
-            case "$1" in previous-label) printf '◀◀\n';; pause-label) printf 'Ⅱ\n';; next-label) printf '▶▶\n';; esac
-        fi
-        ;;
-    previous|pause|next)
-        p="$(playing)" || exit 0
-        timeout 2 playerctl --player="$p" "$1" >/dev/null 2>&1 || true
         ;;
     *) exit 2;;
 esac

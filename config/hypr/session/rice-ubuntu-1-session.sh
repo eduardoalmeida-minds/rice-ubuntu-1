@@ -4,10 +4,13 @@ set -euo pipefail
 config="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 case "${1:-}" in
     lock|auto-lock|visual-lock|quick-lock)
-        [[ -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || exit 1
-        [[ -r /etc/pam.d/hyprlock ]] || { echo 'Hyprlock PAM configuration missing; cannot verify locking.' >&2; exit 1; }
-        [[ -n "${XDG_RUNTIME_DIR:-}" ]] || exit 1
+        [[ -n "${XDG_RUNTIME_DIR:-}" ]] || { echo 'Missing XDG_RUNTIME_DIR.' >&2; exit 1; }
         umask 077
+        # Capture shortcut failures from the start, separately for each mode.
+        if [[ ! -t 2 ]]; then exec >"$XDG_RUNTIME_DIR/rice-ubuntu-1-${1}.log" 2>&1; fi
+        printf '[rice] requested mode=%s\n' "$1" >&2
+        [[ -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || { echo 'Missing Wayland session environment.' >&2; exit 1; }
+        [[ -r /etc/pam.d/hyprlock ]] || { echo 'Hyprlock PAM configuration missing; cannot verify locking.' >&2; exit 1; }
         exec 8>"$XDG_RUNTIME_DIR/rice-ubuntu-1-hyprlock.lock"
         flock -n 8 || { echo "Another lock attempt is already running." >&2; exit 0; }
         # Normal manual lock uses the same known shortcut with native fades.
@@ -17,9 +20,15 @@ case "${1:-}" in
         else
             flags=(--config "$config/rice-ubuntu-1-lock.conf" --grace 0 --immediate-render --no-fade-in)
         fi
-        # Keep logs for shortcut-launched failures without logging password input.
-        if [[ ! -t 2 ]]; then exec >"$XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log" 2>&1; fi
-        exec hyprlock "${flags[@]}"
+        printf '[rice] launching profile=%s\n' "${flags[1]}" >&2
+        # Allocate only an empty private directory before locking; query media
+        # after Hyprlock starts. The wrapper retains the flock until the child exits.
+        RICE_LOCK_MEDIA_DIR="$(mktemp -d -- "$XDG_RUNTIME_DIR/rice-lock-media.XXXXXXXX")" || RICE_LOCK_MEDIA_DIR=
+        export RICE_LOCK_MEDIA_DIR
+        if [[ -n "$RICE_LOCK_MEDIA_DIR" ]]; then
+            trap 'rm -rf -- "$RICE_LOCK_MEDIA_DIR"' EXIT
+        fi
+        hyprlock "${flags[@]}" 8>&-
         ;;
     suspend-on-battery)
         # Unknown power state is treated as AC; never suspend on uncertainty.
