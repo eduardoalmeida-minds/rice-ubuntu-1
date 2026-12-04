@@ -14,7 +14,7 @@ Coordinates represent the city, not the laptop or a street address. Change the l
 
 ## Provider and display
 
-Open-Meteo's public noncommercial Forecast API provides modeled current temperature, WMO weather code, and day/night. No account, API key, SDK or new package is required. The widget maps these codes to short English labels and weather symbols, rounds Celsius to a whole degree, and shows the manually configured city and provider credit just below it. The weather row stays below the date and above the profile picture. Example only: `⛅ 26°C · Partly cloudy`.
+Open-Meteo's public noncommercial Forecast API provides modeled current temperature, WMO weather code, and day/night. No account, API key, SDK or new package is required. The widget maps these codes to short English labels and weather symbols, rounds Celsius to a whole degree, and shows only the manually configured city just below it. Per owner preference, the lock screen does not display the provider name; attribution remains in this documentation and the provider is identified in the status command. The weather row stays below the date and above the profile picture. Example only: `⛅ 26°C · Partly cloudy`.
 
 - Provider: https://open-meteo.com/
 - API reference: https://open-meteo.com/en/docs

@@ -64,4 +64,4 @@ The supplied laptop photo shows the native fade is working (owner report), the w
 
 ### Manual-city weather integration
 
-Keep the current weather row at +16% (between date and profile). Display a short icon, rounded Celsius and English condition at that position; add a smaller city/provider credit at +13%. Miami, Florida is explicitly selected. Cache-only rendering: unavailable and Cached states are intentional. No other widget positions, wallpaper, blur or fade changes in this milestone.
+Keep the current weather row at +16% (between date and profile). Display a short icon, rounded Celsius and English condition at that position; add a smaller city-only label at +13% (provider credit in WEATHER.md). Miami, Florida is explicitly selected. Cache-only rendering: unavailable and Cached states are intentional. No other widget positions, wallpaper, blur or fade changes in this milestone.

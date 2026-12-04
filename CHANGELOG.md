@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Simplify lock-screen weather label
+
+- Remove the visible provider name, retaining only the manually selected city. Provider attribution remains in WEATHER.md and diagnostics.
+- Record owner-reported initial weather success. No provider, cache, refresh, layout, or authentication changes. Added city-only regression assertion; execution pending.
+
+
 ## 2026-12-04 — Integrate manually selected Miami weather
 
 - Add Open-Meteo current conditions, Celsius and weather symbols; city/provider line below the existing weather label. Location is explicit, never detected.

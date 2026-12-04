@@ -2,6 +2,8 @@
 """Offline tests for manual location, cache freshness, provider mapping and failures."""
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -12,6 +14,7 @@ w = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(w)
 city = w.location()
 assert city == {"city": "Miami, Florida", "latitude": 25.7617, "longitude": -80.1918}
+assert subprocess.check_output([sys.executable, str(w.SCRIPT), "location"], text=True).strip() == "Miami, Florida"
 now = 1800000000
 calls = []
 

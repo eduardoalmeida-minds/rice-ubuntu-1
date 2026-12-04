@@ -201,7 +201,7 @@ def main():
         if args.command == "validate":
             return 0
         if args.command == "location":
-            print(city["city"] + " · Open-Meteo.com")
+            print(city["city"])
         elif args.command == "show":
             print(display(city, time.time()))
         elif args.command == "status":

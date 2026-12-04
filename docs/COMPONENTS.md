@@ -24,7 +24,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Foreground trial config; install/test pending | hypridle.conf |
 | Brightness control | brightnessctl 0.5.1-3.1build1 candidate | Install/test pending | Idle dim/restore |
 | Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS rounded card, local art, title/artist, read-only progress and native clickable controls (playing/paused) |
-| Weather | Open-Meteo public noncommercial API, Miami, Florida | Implemented; live acceptance pending | Python standard library; manual TOML and private cache; Hyprland session worker |
+| Weather | Open-Meteo public noncommercial API, Miami, Florida | Owner reports working; city-only label retest pending | Python standard library; manual TOML and private cache; Hyprland session worker |
 | Lock wallpaper compositor | Python 3 + Ubuntu python3-pil | Implemented; install/acceptance pending | scripts/render-lock-background.py; local state/assets |
 | Advanced lock UI | Quickshell | Rejected for current project | Not available in owner's official APT sources |
 | Widgets, music, screenshot, clipboard, theme/fonts/icons | Undecided | Not managed | Future |

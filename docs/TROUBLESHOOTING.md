@@ -41,7 +41,7 @@ Apply intentionally refuses other compositor versions until compatibility is rev
 
 ## Phase 03
 
-See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or rolling back. Do not activate idle until manual lock/unlock is verified. No weather network service is configured yet. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.
+See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or rolling back. Do not activate idle until manual lock/unlock is verified. The independent weather worker is configured; see WEATHER.md. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.
 
 
 ## Lock wallpaper / native fades

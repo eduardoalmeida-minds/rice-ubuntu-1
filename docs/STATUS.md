@@ -1,6 +1,6 @@
 # Current status — 2026-12-04
 
-Phase 03 weather integration committed; owner-selected Miami, Florida. Earlier polish acceptance and idle tests remain pending.
+Phase 03 weather reported working by owner; remove provider text from the lock screen, with city-only display pending retest. Earlier polish acceptance and idle tests remain pending.
 
 | Item | State | Evidence / next action |
 |---|---|---|
@@ -10,7 +10,7 @@ Phase 03 weather integration committed; owner-selected Miami, Florida. Earlier p
 | 03 Manual locking | Owner reports working; native fade confirmed | Owner's 996bb32 report confirms fade works; diagnostics show Starting fade in and onLockLocked called. Alternate quick-lock shortcut has no new acceptance result |
 | 03 Revised lock design | Implemented; acceptance pending | Owner's photo confirms wallpaper, inset module and weather above avatar. Requested less blur and shorter fades; 24px blur and 900/700ms fade now implemented, device retest pending |
 | 03 Idle policy | Configured; untested | Foreground only; no autostart; balanced dim/lock/DPMS/battery suspend |
-| Weather | Implemented; device acceptance pending | Manual Miami, Florida; Open-Meteo, cached temperature/icon/conditions and location line; offline unit tests passed |
+| Weather | Owner reports it appears to work; label refinement pending retest | Miami, Florida; Open-Meteo, cached temperature/icon/conditions; city-only label requested and implemented |
 | Battery | Dynamic icon implemented | Proportional fill, status colors and centered text, mock-tested; live appearance pending |
 | Media | New rounded player card | Owner reports improved card; photo shows cover art and right-shifted buttons. Positions corrected for native viewport, playback behavior preserved; test on device |
 | 04+ Visual identity | Pending | See DESIGN.md and ROADMAP.md |
@@ -24,8 +24,10 @@ The owner explicitly rejected third-party repositories/source-build workarounds 
 1. Pull/apply and test the aligned media buttons, battery indicator while charging/discharging, lighter blur and shorter manual fades. Confirm play/pause/resume and next/previous where Firefox supports them. Check quick-lock separately; no new success reported. No exact sequential blur implemented.
 2. Finish Phase 02 manual checks; all 10 workspace names and core config values now confirmed.
 3. Test idle policy in foreground only after manual and fallback lock acceptance. Do not leave the unvalidated session unattended.
-4. Verify Miami weather fetch and appearance, offline behavior, stale cache and worker startup. Then choose global visual identity.
+4. Verify the city-only weather label after apply; owner reports initial weather works. Offline/stale/worker lifecycle checks remain pending. Then choose global visual identity.
 
 The media and battery Python tests passed locally (fake MPRIS, temporary sysfs fixture, percentage/color rendering, cached state updates). The background renderer fixture passed with blur radius 24. Button offsets were calculated against the 1920px framebuffer and checked numerically, but actual Hyprlock rendering and clicks need laptop acceptance. The expanded deployment assertions are committed; the full updated suite has not been rerun. No new package dependencies or authentication/idle changes.
 
 Weather-specific offline tests passed for location, request parameters, WMO mapping, freshness, stale/expiry, failure preservation, throttling and malformed data. No real network call or Hyprland worker lifecycle test on the owner's machine was performed. The deployment assertions include managed-file ownership/restore, startup dispatch, offline reader and location preflight; the expanded full suite has not yet been executed. No changes to lock authentication, fades, idle policy, or other visual widgets.
+
+The provider-label change only alters the location command output. A regression assertion for the city-only CLI output was added but not executed for this commit. Provider credit remains in WEATHER.md and diagnostics; network/cache behavior is unchanged.
