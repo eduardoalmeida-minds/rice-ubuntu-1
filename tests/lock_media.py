@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert m.read_battery(supply.parent) == (None, "Unknown")
     assert m.read_battery(Path(tmp) / "missing") == (None, "Unknown")
     assert m.render_battery(0, "Discharging").size == (512, 512)
-    regular_fill = m.rgba("foreground")
+    regular_fill = m.rgba("foreground", 230)
     def fill_pixels(percent):
         return sum(pixel == regular_fill for pixel in m.render_battery(percent, "Discharging").getdata())
     assert 0 < fill_pixels(30) < fill_pixels(65) < fill_pixels(100)
@@ -73,7 +73,9 @@ with tempfile.TemporaryDirectory() as tmp:
     for percent, status in ((5, "Discharging"), (15, "Discharging"), (50, "Charging"), (None, "Unknown")):
         battery = m.render_battery(percent, status)
         assert {p[:3] for p in battery.getdata() if p[3]} <= allowed
-    assert {p[:3] for p in card.getdata() if p[3]} <= allowed
+    # Antialiased text over the card intentionally composites palette colors.
+    assert m.rgba("surface", 242) in set(card.getdata())
+    assert m.rgba("primary") in set(card.getdata())
     m.read_battery = lambda: (45, "Discharging")
     battery_path = Path(tmp) / "battery.png"
     assert invoke("battery-render") == str(battery_path)

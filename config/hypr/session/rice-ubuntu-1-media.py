@@ -177,7 +177,7 @@ def render_battery(percent, status):
         text += " · Low"
     # Fill level and explicit text convey status without unrelated colors.
     ink = rgba("foreground")
-    color = ink
+    color = rgba("foreground", 230)
     icon_width, gap = 32 * SCALE, 9 * SCALE
     text_width = draw.textlength(text, font=face)
     x = round((image.width - icon_width - gap - text_width) / 2)

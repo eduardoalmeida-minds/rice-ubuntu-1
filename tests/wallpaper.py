@@ -5,6 +5,7 @@ import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+from types import SimpleNamespace
 from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[1]
@@ -69,4 +70,12 @@ with tempfile.TemporaryDirectory() as tmp:
             assert w.choose("desktop") is None
         with patch.object(w, "rofi_index", return_value=0):
             assert w.choose("lock").is_relative_to(library)
+            assert w.choose("lock") != bad
+        with patch.object(w.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout=b"1\n")) as mocked:
+            assert w.rofi_index([b"one", b"two"], "Wallpaper", a, icons=True) == 1
+            argv = mocked.call_args.args[0]
+            assert argv.count("-theme-str") == 1 and "-show-icons" in argv and "-no-custom" in argv
+            assert all(a[k] in argv[-1] for k in w.ROLES)
+        with patch.object(w.subprocess, "run", return_value=SimpleNamespace(returncode=1, stdout=b"")):
+            assert w.rofi_index([b"one"], "Wallpaper") is None
 print("PASS: deterministic four-color palettes, contrast, light/dark, independent selection, immutable assets, invalid sources and picker cancellation")

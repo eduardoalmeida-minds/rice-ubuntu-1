@@ -173,12 +173,35 @@ def write_theme(path, data):
 
 def rofi_index(rows, prompt, palette=None, icons=False):
     cmd = ["rofi", "-no-config", "-dmenu", "-i", "-no-custom", "-format", "i", "-p", prompt]
+    styles = []
     if icons:
-        cmd += ["-show-icons", "-theme-str", "listview { columns: 3; lines: 4; } element { orientation: vertical; padding: 8px; } element-icon { size: 112px; } element-text { horizontal-align: 0.5; }"]
+        cmd += ["-show-icons"]
+        styles.append( "listview { columns: 3; lines: 4; } element { orientation: vertical; padding: 8px; } element-icon { size: 112px; } element-text { horizontal-align: 0.5; }")
     if palette:
         # Rofi is a desktop component, even when selecting lock-screen artwork.
         s, f, p, b = ("#" + palette[k] for k in ROLES)
-        cmd += ["-theme-str", f"* {{ background-color: {s}; text-color: {f}; }} window {{ border: 1px; border-color: {b}; border-radius: 14px; padding: 12px; }} element {{ border-radius: 8px; }} element selected {{ background-color: {f}; text-color: {s}; }} element-icon {{ background-color: transparent; }} element-text {{ background-color: transparent; text-color: inherit; }} entry {{ text-color: {f}; }}"]
+        # Override default theme's state variables as well as visible widget colors.
+        styles.append(f"""* {{
+            background: {s}; foreground: {f}; background-color: {s}; text-color: {f};
+            normal-background: {s}; normal-foreground: {f};
+            alternate-normal-background: {s}; alternate-normal-foreground: {f};
+            selected-normal-background: {f}; selected-normal-foreground: {s};
+            active-background: {s}; active-foreground: {p};
+            alternate-active-background: {s}; alternate-active-foreground: {p};
+            selected-active-background: {f}; selected-active-foreground: {s};
+            urgent-background: {s}; urgent-foreground: {b};
+            alternate-urgent-background: {s}; alternate-urgent-foreground: {b};
+            selected-urgent-background: {f}; selected-urgent-foreground: {s};
+            separatorcolor: {b}; border-color: {b}; spacing: 6px;
+        }}
+        window {{ border: 1px; border-color: {b}; border-radius: 14px; padding: 12px; }}
+        element {{ border-radius: 8px; }}
+        element selected {{ background-color: {f}; text-color: {s}; }}
+        element-icon {{ background-color: transparent; }}
+        element-text {{ background-color: transparent; text-color: inherit; }}
+        entry {{ text-color: {f}; }}""")
+    if styles:
+        cmd += ["-theme-str", " ".join(styles)]
     result = subprocess.run(cmd, input=b"\n".join(rows) + b"\n", stdout=subprocess.PIPE)
     if result.returncode == 1:
         return None
@@ -191,8 +214,21 @@ def rofi_index(rows, prompt, palette=None, icons=False):
 
 
 def choose(context, palette=None):
-    paths = sorted(p for p in library().glob("**/*") if p.is_file() and p.suffix.lower() in EXTENSIONS
-                   and not any(c in str(p) for c in "\n\r\x00\x1f"))
+    paths = []
+    for path in sorted(library().glob("**/*")):
+        try:
+            if (not path.is_file() or not path.resolve().is_relative_to(library().resolve())
+                    or path.suffix.lower() not in EXTENSIONS
+                    or any(c in str(path) for c in "\n\r\x00\x1f")
+                    or path.stat().st_size > 100 * 1024 * 1024):
+                continue
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(path) as preview:
+                    if getattr(preview, "n_frames", 1) == 1 and preview.width * preview.height <= MAX_PIXELS:
+                        paths.append(path)
+        except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+            continue
     if not paths:
         raise ValueError("No static wallpaper images in ~/Pictures/Wallpapers")
     rows = [str(p.relative_to(library())).encode() + b"\0icon\x1f" + str(p).encode() for p in paths]
