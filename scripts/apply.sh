@@ -79,7 +79,7 @@ fi
 # Old snapshots retain their immutable asset paths. No wallpaper or screenshot enters Git.
 profile_widget=""
 if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then
-    printf -v profile_widget 'image {\n    monitor =\n    path = %s\n    size = 116\n    rounding = -1\n    border_size = 2\n    border_color = rgba(FFFFFF65)\n    position = -30.7%%, 6.5%%\n    halign = center\n    valign = center\n    zindex = 3\n}' "$HOME/.face"
+    printf -v profile_widget 'image {\n    monitor =\n    path = %s\n    size = 116\n    rounding = -1\n    border_size = 2\n    border_color = rgba(FFFFFF65)\n    position = -30.7%%, 2.5%%\n    halign = center\n    valign = center\n    zindex = 3\n}' "$HOME/.face"
 fi
 for name in "${extra_files[@]}"; do
     source_name="$name"

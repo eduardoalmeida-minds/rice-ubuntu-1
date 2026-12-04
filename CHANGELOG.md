@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Tighten profile picture spacing
+
+- Move all avatar layers downward by four percentage points, closer to username and farther from weather; keep every other widget fixed.
+- Add deployment assertions for default and local photo alignment. Static coordinate checks passed; full deployment and live visual tests pending.
+
+
 ## 2026-12-04 — Simplify lock-screen weather label
 
 - Remove the visible provider name, retaining only the manually selected city. Provider attribution remains in WEATHER.md and diagnostics.

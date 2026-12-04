@@ -73,3 +73,7 @@ Run `python3 tests/lock_media.py` for battery fixture parsing, invalid/missing d
 ### Weather integration
 
 Run `python3 tests/weather.py` (no live HTTP), followed by `bash tests/deployment.sh`. Verify that both deployed files exist, invalid TOML is rejected before mutation, both profiles use the same manual location and the worker dispatch is mocked in deployment tests. Actual acceptance: after apply, run the deployed helper's status/refresh commands from WEATHER.md. Confirm Miami, Florida and a realistic temperature, condition/icon, city-only line below the weather (no provider name) and no profile overlap. The offline regression test asserts the location command prints exactly Miami, Florida. Check that the next lock reads cache, weather remains readable offline with the correct Cached/expired behavior, and authentication remains independent. Verify a login starts one worker; rollback to before this milestone removes its startup rule and files, and worker exits on its next check. Do not change the actual city just to test; fixture tests cover mismatch. Idle remains untested.
+
+### Avatar spacing
+
+Deployment assertions cover the fallback silhouette/frame and an optional local .face photo in both generated profiles. On device, confirm the picture sits visibly closer to the username than to the city/weather, with no overlap. Other widgets must remain unchanged.

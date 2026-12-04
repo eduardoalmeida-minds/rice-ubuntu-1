@@ -98,3 +98,7 @@ At 996bb32 the owner confirms the native fade works and the media card looks muc
 Owner selected Miami, Florida, and explicitly requires manual location selection at all times. The city-center coordinates are 25.7617, -80.1918. Do not infer location or change it automatically; the tracked TOML file is authoritative. Open-Meteo free personal/noncommercial API, Celsius, English conditions, weather icon, city-only line, approximately 15-minute refresh and local offline cache are implementation choices. After 30 minutes mark cache stale; after 6 hours hide expired readings. Keep the existing widget positions except for the small city-only line immediately below the weather. No new package, credentials, timezone change or network dependency in the locker. See WEATHER.md.
 
 Owner reports that the weather integration appears to work and explicitly requests removing the provider name from the lock screen. Keep the city name, icon, temperature and conditions; retain Open-Meteo attribution in documentation and provider identification in diagnostics. No provider, location or refresh-policy changes.
+
+## Phase 03 — Avatar spacing
+
+Owner requests the profile picture be closer to the username than to the weather. Move only the avatar (including photo, circular frame and fallback icon) downward to +2.5% vertical center offset; leave other widgets and size unchanged. Exact offset is an implementation choice pending visual acceptance.

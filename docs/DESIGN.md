@@ -56,7 +56,7 @@ The native manual fade crossfades the desktop snapshot into the designed wallpap
 
 ### Media card refinement
 
-Keep the accepted inset panel and Pikachu wallpaper geometry. Place weather at +16% vertical center offset, between the date (+23.6%) and photo (+6.5%); battery moves below authentication, with the media card at -30.5%. The new reference's horizontal dark rounded media card is adapted to the existing left panel, not moved to the right. 376 native pixel wide, 104 native pixel tall visible strip, artwork on left, compact title/artist and progress with elapsed/total time in the middle, native clickable previous/toggle/next labels at the right. Gold progress accent and dark slate card tint are provisional. Card shows while a player is playing or paused and goes transparent when none remains. The locally generated image is square/transparent outside the visible strip because Hyprlock 0.9.2 scales the smaller image dimension to size. Native label click handlers do not accept metadata as executable markup. No remote artwork requests or notification display. Actual placement/rendering must be checked on the laptop.
+Keep the accepted inset panel and Pikachu wallpaper geometry. Place weather at +16% vertical center offset, between the date (+23.6%) and photo (+2.5%); battery moves below authentication, with the media card at -30.5%. The new reference's horizontal dark rounded media card is adapted to the existing left panel, not moved to the right. 376 native pixel wide, 104 native pixel tall visible strip, artwork on left, compact title/artist and progress with elapsed/total time in the middle, native clickable previous/toggle/next labels at the right. Gold progress accent and dark slate card tint are provisional. Card shows while a player is playing or paused and goes transparent when none remains. The locally generated image is square/transparent outside the visible strip because Hyprlock 0.9.2 scales the smaller image dimension to size. Native label click handlers do not accept metadata as executable markup. No remote artwork requests or notification display. Actual placement/rendering must be checked on the laptop.
 
 ### Owner feedback at 996bb32
 
@@ -65,3 +65,7 @@ The supplied laptop photo shows the native fade is working (owner report), the w
 ### Manual-city weather integration
 
 Keep the current weather row at +16% (between date and profile). Display a short icon, rounded Celsius and English condition at that position; add a smaller city-only label at +13% (provider credit in WEATHER.md). Miami, Florida is explicitly selected. Cache-only rendering: unavailable and Cached states are intentional. No other widget positions, wallpaper, blur or fade changes in this milestone.
+
+### Avatar spacing refinement
+
+Move the avatar center from +6.5% to +2.5% of the screen height, downward by 4 percentage points (48 native pixels on eDP-1). The username stays at -5%, and the weather and city stay at +16% and +13%. Center-to-center avatar/username distance is now 7.5% versus 10.5% to the city line and 13.5% to the weather row. Keep the optional local photo, fallback silhouette and circular frame aligned at the same coordinates in both lock profiles. All other layout and visual settings remain unchanged.

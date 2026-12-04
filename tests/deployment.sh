@@ -83,6 +83,12 @@ grep -Fq 'bind = SUPER, L, exec,' "$overlay"
 grep -Fq 'bind = SUPER SHIFT, code:46, exec,' "$overlay"
 quick="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock.conf"
 visual="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-visual.conf"
+# Fallback avatar and its circular frame share the same vertical position.
+for profile in "$quick" "$visual"; do
+    [[ "$(grep -Fxc '    position = -30.7%, 2.5%' "$profile")" == 2 ]]
+    grep -Fxq '    position = -30.7%, -5%' "$profile"
+    grep -Fxq '    position = -30.7%, 13%' "$profile"
+done
 bg="$(sed -n 's/^    path = .*\/lock-/lock-/p' "$visual" | head -n 1)"
 [[ "$bg" =~ ^lock-[a-f0-9]{64}\.png$ ]]
 [[ -f "$state/assets/$bg" ]]
@@ -123,6 +129,17 @@ cmp "$tmp/managed-overlay" "$overlay"
 for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
 [[ "$(find "$state/assets" -maxdepth 1 -type f -name 'lock-*.png' | wc -l)" == 1 ]]
 pass 'repeat apply is idempotent for config files and reuses the image'
+# Exercise optional local profile image as well as the default silhouette.
+python3 -c 'from PIL import Image; import sys; Image.new("RGB", (116, 116), "steelblue").save(sys.argv[1], format="PNG")' "$HOME/.face"
+bash "$apply"
+for profile in "$quick" "$visual"; do
+    grep -Fxq "    path = $HOME/.face" "$profile"
+    [[ "$(grep -Fxc '    position = -30.7%, 2.5%' "$profile")" == 3 ]]
+done
+rm -- "$HOME/.face"
+bash "$apply"
+for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
+pass 'local photo and fallback avatar are aligned'
 printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
 reject bash "$apply"
 cmp "$tmp/managed-main" "$main"
