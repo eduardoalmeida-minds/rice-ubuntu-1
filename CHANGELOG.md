@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Record Phase 05 wallpaper choices
+
+- Owner selects manual graphical static wallpaper selection from ~/Pictures/Wallpapers, independent lock artwork, shared desktop wallpaper across monitors, smooth crossfade and automatic shared palette regeneration.
+- Clarify desktop wallpaper as the single palette source; record requirements and pending official-package/backend verification. Documentation only; no runtime changes.
+
+
 ## 2026-12-04 — Complete Phase 04 design decisions
 
 - Owner approves adaptive extraction (option B), including brightness/saturation adjustments for contrast, adaptive light/dark appearance, four shared palette roles and all proposed minimalist styling defaults.

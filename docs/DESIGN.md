@@ -88,3 +88,7 @@ Use a single shared palette artifact for all future components. Changing wallpap
 - Smooth deceleration without exaggerated bounce. Exact animation curves, durations, geometry and opacity values are decided/tested in their respective phases.
 
 These defaults and adaptive extraction are owner-approved. Phase 04 design decisions are complete. Phase 05 establishes wallpaper selection and the shared runtime palette; no implementation is claimed here.
+
+## Phase 05 — Approved wallpaper experience
+
+One manual graphical picker with image previews for static wallpapers in ~/Pictures/Wallpapers. No rotation or animated wallpapers for now. Choose desktop wallpaper and lock artwork separately. All monitors share the same desktop selection; changing it should crossfade smoothly and regenerate/propagate the four-color adaptive palette automatically. Keep the lock screen independently chosen but styled using the desktop-derived palette (including the existing glass panel and widgets). A lock-only selection changes its background, not the global palette. Preserve readability and state cues on either image. Tool selection and exact layout/transition duration are pending. No runtime implementation in this decision commit.

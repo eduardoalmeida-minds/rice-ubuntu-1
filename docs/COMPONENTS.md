@@ -19,7 +19,8 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Shell | Bash 5.3.9 (observed) | Current, not final choice | Not managed |
 | Desktop portal | xdg-desktop-portal-hyprland | Installation requested; runtime not tested | Outside current overlay |
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
-| Bar/dock, wallpaper, notifications, launcher | Undecided | Not managed | Future |
+| Wallpaper backend / graphical picker | Manual static image selection approved; tools undecided | Not managed; native crossfade and official APT candidates to verify | ~/Pictures/Wallpapers; separate desktop and lock selections |
+| Bar/dock, notifications, launcher | Undecided | Not managed | Future |
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Four idle actions reported working; background startup pending device acceptance | hypridle.conf; session helper idle-start; private runtime log |
 | Brightness control | systemd-logind SetBrightness via existing busctl; brightnessctl retained for read-only/legacy use | Direct logind API confirmed; helper retest pending | intel_backlight, managed rice-ubuntu-1-brightness.py |
@@ -43,4 +44,4 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 
 - Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.
 
-- Shared dynamic palette: approved adaptive dominant-color extraction with brightness/saturation adjustments, adaptive light/dark and at most four colors in four shared roles; not yet implemented. Desktop wallpaper service, concrete extraction/validation implementation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the same shared palette.
+- Shared dynamic palette: approved adaptive dominant-color extraction with brightness/saturation adjustments, adaptive light/dark and at most four colors in four shared roles; not yet implemented. Desktop wallpaper is the authoritative palette source; independent lock artwork uses the same palette. Desktop wallpaper service, picker, concrete extraction/validation implementation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the same shared palette.
