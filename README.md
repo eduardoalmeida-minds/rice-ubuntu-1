@@ -64,3 +64,7 @@ Rollback restores the main config and managed overlay from the most recent apply
 - This initial configuration requires testing on the actual laptop. See [test checklist](docs/TESTING.md).
 
 See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHANGELOG.md) for history.
+
+## Lock-screen visual trial
+
+Super+L is the immediate manual lock. Super+Shift+L is an attended experimental native blur/fade lock with a frosted sidebar and solid artwork pane. Test only from a non-sensitive workspace; the native screencopy may take up to two seconds before locking. See [session security](docs/SESSION_SECURITY.md#attended-frosted-glass-trial) for limitations and tests. Idle autostart remains disabled.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Attended frosted-glass and fade trial
+
+- Preserve working immediate manual and automatic lock profiles; add Super+Shift+L for a real-lock visual trial with native blurred screenshot, tinted sidebar, right solid pane and 800ms native crossfades.
+- Render both profiles from one template; add ownership checks, backup/rollback coverage and mock assertions for both.
+- Record owner-reported manual lock success and outstanding idle validation. Exact staged animation, privacy review and laptop acceptance remain pending; extended tests not yet executed.
+
+
 ## 2026-12-03 — Phase 03 native lock screen and idle trial
 
 - Record exact approved sidebar, clock, date, weather, battery, profile and playback-only media design.

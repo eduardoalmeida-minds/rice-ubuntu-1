@@ -12,7 +12,7 @@ overlay="$config_dir/rice-ubuntu-1.conf"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/rice-ubuntu-1"
 backups="$state/backups"
 marker='# rice-ubuntu-1: managed source'
-extra_files=(rice-ubuntu-1-lock.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh)
+extra_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh)
 managed_files=(rice-ubuntu-1.conf "${extra_files[@]}")
 file_marker='# rice-ubuntu-1: managed session file'
 mkdir -p -- "$backups"

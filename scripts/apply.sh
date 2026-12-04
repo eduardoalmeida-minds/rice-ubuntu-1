@@ -38,9 +38,25 @@ parts=("$repo_dir"/config/hypr/conf/*.conf)
 profile=""
 if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then profile="$HOME/.face"; fi
 for name in "${extra_files[@]}"; do
-    content="$(cat -- "$repo_dir/config/hypr/session/$name")"
+    source_name="$name"
+    if [[ "$name" == rice-ubuntu-1-lock-visual.conf ]]; then
+        source_name=rice-ubuntu-1-lock.conf
+    fi
+    content="$(cat -- "$repo_dir/config/hypr/session/$source_name")"
+    if [[ "$name" == rice-ubuntu-1-lock-visual.conf ]]; then
+        content="${content//@LOCK_BACKGROUND@/screenshot}"
+        content="${content//@LOCK_IMMEDIATE@/false}"
+        content="${content//@LOCK_FADE_SPEED@/8}"
+        content="${content//@LOCK_PANEL_TINT@/rgba(18233799)}"
+    elif [[ "$name" == rice-ubuntu-1-lock.conf ]]; then
+        content="${content//@LOCK_BACKGROUND@/}"
+        content="${content//@LOCK_IMMEDIATE@/true}"
+        content="${content//@LOCK_FADE_SPEED@/6}"
+        content="${content//@LOCK_PANEL_TINT@/rgba(FFFFFF18)}"
+    fi
     content="${content//@CONFIG_DIR@/$config_dir}"
     content="${content//@PROFILE@/$profile}"
+    if [[ "$content" =~ @[A-Z_]+@ ]]; then die "Unresolved template token in $name"; fi
     printf '%s\n' "$content" > "$stage/$name"
     if [[ "$name" == *.sh ]]; then bash -n "$stage/$name" || die "Invalid script: $name"; fi
 done

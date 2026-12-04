@@ -78,3 +78,7 @@ See DESIGN.md for inspiration only, COMPONENTS.md for inventory, STATUS.md for c
 - https://wiki.hypr.land/0.53.0/configuring/variables/
 - https://wiki.hypr.land/0.53.0/configuring/workspace-rules/
 - https://wiki.hypr.land/0.53.0/configuring/binds/
+
+## Phase 03 visual refinement
+
+Owner confirms manual locking works, has not tested idle yet, and explicitly requests blur, fades and frosted glass. Preserve immediate Super+L and automatic lock until an attended trial is accepted. Super+Shift+L is an implementation-only trial binding (not a new final preference). It uses a strongly blurred in-memory snapshot behind the left rounded tinted sidebar and a solid right artwork pane. Hyprlock v0.9.2 crossfades sharp and blurred textures alongside widget opacity; independent staged blur-radius/opacity animations are still the design target, not a delivered capability. The trial's native resource gathering can take up to two seconds before session-lock acquisition; no deliberate animation delay or passwordless grace is added. Test with a non-sensitive workspace; blur is not a confidentiality guarantee. No desktop image is written by project scripts. Avoid live desktop xray or changes to authentication. Idle policy stays unchanged and manual activation only.

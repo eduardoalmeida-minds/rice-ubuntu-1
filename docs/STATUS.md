@@ -1,6 +1,6 @@
 # Current status — 2026-12-03
 
-Milestone: Phase 03 native manual locker and idle trial committed; Phase 02 runtime configuration validated, manual acceptance incomplete. Latest state is described here; use Git history for exact commit IDs.
+Milestone: owner reports manual locking works; Phase 03 attended glass/blur trial implemented, idle testing still outstanding. Phase 02 configuration verified, manual acceptance incomplete. Latest state is described here; use Git history for exact commit IDs.
 
 | Work item | State | Evidence / next action |
 |---|---|---|
@@ -9,16 +9,16 @@ Milestone: Phase 03 native manual locker and idle trial committed; Phase 02 runt
 | 02 Dwindle, click focus, 125%, workspaces, shortcuts | Applied; configuration verified, manual acceptance pending | Owner ran check.sh at 7f15bc2: no configerrors, 165 Hz, 1.25 scale, dwindle, follow_mouse=0, 10 persistent workspaces; workspace 1 still named 1, others named correctly |
 | 02 pt-BR keyboard | Applied; configuration verified, manual acceptance pending | br and empty/default variant observed; actual typing remains to test |
 | Deployment scripts | Mock-tested; apply observed on laptop | Isolated Bash fixture: syntax, version refusal, diagnostic, unmanaged-file and symlink refusal, first apply/backup, repeat apply, error rollback, invalid rollback target, offline restore |
-| 03 Lock/idle | Initial implementation committed; acceptance pending | Native manual lock, split solid-background UI and balanced foreground idle trial; packages available but not installed in supplied apt output |
+| 03 Lock/idle | Manual locking reported working; idle not tested | Owner confirmed lock works on the Phase 03 baseline, but wrong-password, privacy, recovery, suspend and lid results are not separately confirmed. Glass trial committed; test Super+Shift+L. |
 | 04+ Visual customization | Undecided | See DESIGN.md and ROADMAP.md |
 
 ## Evidence and limitations
 The first commit was inspected against Hyprland 0.53 documentation: Dwindle options, follow_mouse, workspace persistence/defaultName, keybind format. The exact existing local hyprland.conf has not been supplied; unbind case, active workspace names, effective overrides and keyboard mappings require testing on device. No actual compositor ran in the automated test environment. Package versions not reported by the owner are unknown. The active rendering GPU has not been confirmed. 125% scale was verified by owner on 7f15bc2. Owner checkout is ~/Workspace/rice-ubuntu-1; scripts are location-independent. Phase 02 manual shortcuts, typing, click focus and recovery tests are not yet confirmed.
 
 ## Next actions
-1. Install explicit prerequisites, pull and apply from ~/Workspace/rice-ubuntu-1. Check the actual lock screen and PAM unlock before running hypridle.
-2. Test balanced idle policy in a foreground trial, including inhibitor, brightness, wake and lid behavior. Do not leave the machine unattended until accepted. No permanent autostart yet.
-3. Resolve Phase 02 outstanding manual acceptance and record results. Verify Phase 03 on-device tests; then enable idle autostart in a separate approved change.
-4. Choose weather provider and location, optional local profile photo, and eventually palette/artwork. Exact staged blur transitions and animated artwork remain future research.
+1. Pull/apply from ~/Workspace/rice-ubuntu-1. Try Super+Shift+L on a non-sensitive workspace and check the native blur crossfade, rounded frosted glass sidebar, solid right pane and authentication. Super+L retains the immediate quick-lock baseline.
+2. Confirm trial privacy and response time before considering promotion to the default manual shortcut; actual lock acquisition can take up to two seconds while Hyprlock gathers resources. No artificial delay or grace period is added. Exact sequential blur-radius and independent widget animations remain unsupported in 0.9.2.
+3. Test the balanced idle policy in a foreground trial, including dim/restore, inhibitor, lock, DPMS, battery/AC, wake and lid behavior. No permanent autostart yet; do not leave this session unattended until accepted.
+4. Finish Phase 02 manual checks, then record acceptance. Weather source/location and final palette/artwork remain undecided.
 
-The user confirmed Ubuntu candidates hyprlock 0.9.2-1build4, hypridle 0.1.7-2, brightnessctl 0.5.1-3.1build1; none were installed at the time. Playerctl is an additional explicit dependency. Extended mock test cases are committed but execution is not verified in this change; actual PAM, lock rendering, idle, suspend and lid tests are required.
+This change was reviewed against tagged Hyprlock v0.9.2 source (Background, Renderer, AsyncResourceGatherer and hyprlock.cpp). Added profile and deployment test assertions have not been executed in the target environment; actual rendering/authentication and idle tests are outstanding. No new dependencies or system-wide changes.

@@ -44,3 +44,11 @@ Record actual owner acceptance in STATUS.md. A successful mock suite or Git comm
 ## Phase 03 manual acceptance (pending)
 
 Follow SESSION_SECURITY.md in order. Check installed versions, no config errors, correct lock coverage and wrong/correct password behavior, clock/date, battery, local avatar or fallback, conditional media controls, solid background and native fades. Verify no keyboard indicator or private notifications. Test idle in foreground only after manual authentication succeeds: dim/restore, 5min lock, 8min DPMS off/on, 15min battery suspend, AC no inactivity suspend, media inhibitors, explicit suspend/wake and lid closure. Keep the machine attended until complete. Mock tests extend file ownership, session template installation and rollback coverage; they do not exercise PAM or actual compositor behavior.
+
+### Visual trial acceptance
+
+- Verify regular Super+L still locks as before.
+- From an attended, non-sensitive workspace press Super+Shift+L; verify the left frosted panel shows strong blurred snapshot colors, rounded corners, readable widgets and right solid area.
+- Observe the fade into the lock and reverse after correct authentication; record actual timing, flicker, black flashes or missing blur. Test an incorrect password and verify it does not unlock.
+- Do not confuse a captured snapshot with live blur or crossfade with a staged timeline. Check for readable sensitive details; retain immediate lock for privacy/sleep.
+- In mock deployment tests, confirm both generated profiles, no unresolved tokens, and snapshot/rollback coverage. Mock tests cannot prove rendering or authentication.

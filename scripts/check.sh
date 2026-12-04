@@ -16,7 +16,7 @@ for cmd in bash git flock hyprctl kitty hyprlock hypridle brightnessctl playerct
     if command -v "$cmd" >/dev/null; then printf '%s: present\n' "$cmd"; else printf '%s: missing\n' "$cmd"; fi
 done
 printf '\n=== Managed files ===\n'
-for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh; do
+for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi
