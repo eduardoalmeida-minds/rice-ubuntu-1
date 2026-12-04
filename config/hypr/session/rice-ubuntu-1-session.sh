@@ -30,6 +30,21 @@ case "${1:-}" in
         fi
         hyprlock "${flags[@]}" 8>&-
         ;;
+    idle-start)
+        [[ -n "${XDG_RUNTIME_DIR:-}" && -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || { echo 'Run idle-start inside Hyprland.' >&2; exit 1; }
+        umask 077
+        # Keep the singleton lock in the wrapper, not in Hypridle or its callbacks.
+        exec 7>"$XDG_RUNTIME_DIR/rice-ubuntu-1-hypridle-start.lock"
+        flock -w 5 7 || exit 0
+        if pgrep -u "$UID" -x hypridle >/dev/null; then
+            echo 'Hypridle already running; refusing to launch a second daemon.' >&2
+            exit 0
+        fi
+        exec >"$XDG_RUNTIME_DIR/rice-ubuntu-1-hypridle.log" 2>&1
+        export RICE_MANAGED_HYPRIDLE=1
+        printf '[rice] managed Hypridle starting\n'
+        hypridle -c "$config/hypridle.conf" 7>&-
+        ;;
     suspend-on-battery)
         # Unknown power state is treated as AC; never suspend on uncertainty.
         shopt -s nullglob
@@ -51,5 +66,5 @@ case "${1:-}" in
         # logind + hypridle inhibit_sleep=3 requests a lock before suspension.
         exec systemctl suspend
         ;;
-    *) echo 'Usage: lock | quick-lock | auto-lock | visual-lock | suspend-on-battery' >&2; exit 2 ;;
+    *) echo 'Usage: lock | quick-lock | auto-lock | visual-lock | idle-start | suspend-on-battery' >&2; exit 2 ;;
 esac

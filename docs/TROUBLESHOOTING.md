@@ -41,7 +41,7 @@ Apply intentionally refuses other compositor versions until compatibility is rev
 
 ## Phase 03
 
-See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or rolling back. Do not activate idle until manual lock/unlock is verified. The independent weather worker is configured; see WEATHER.md. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.
+See SESSION_SECURITY.md. Stop the old foreground trial once with Ctrl+C. Future live deployment restarts the verified managed daemon; other processes are protected. Do not activate idle until manual lock/unlock is verified. The independent weather worker is configured; see WEATHER.md. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.
 
 
 ## Lock wallpaper / native fades
@@ -61,3 +61,7 @@ See WEATHER.md. Check the deployed helper's status, then force one refresh if ne
 ### Idle dimming fails with permission denied
 
 The owner confirmed brightnessctl cannot write intel_backlight, but busctl logind SetBrightness works. Use the deployed brightness helper's dim/restore commands (SESSION_SECURITY.md), not sudo, chmod or group/driver changes. Check `pgrep -ax hypridle` and the foreground logs, and run scripts/check.sh for read-only backlight status. If restoring fails, the helper preserves its state for retry. An already-low level is deliberately unchanged. Stop the foreground trial before deployment; restore a dimmed display first. If the daemon is not running none of the idle rules fire.
+
+### Hypridle background startup
+
+Check `pgrep -ax hypridle`, `bash scripts/check.sh` and the runtime log in SESSION_SECURITY.md. If absent, use the documented dispatcher command or log in again. Do not run a second daemon. Multiple/foreign instances cause refusal, not broad process killing. An accepted dispatch is not a readiness check.

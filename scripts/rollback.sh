@@ -14,10 +14,15 @@ backup="$backups/$name"
 [[ -d "$backup" && ! -L "$backup" && -f "$backup/hyprland.conf" ]] || die "Snapshot not found: $backup"
 # Preserve the current state too, without changing the selected rollback target.
 safety="$(snapshot)" || die 'Could not back up current state; rollback aborted.'
-restore "$backup" || die "Restore failed. Pre-rollback snapshot: $safety"
+stop_idle_for_update
+if ! restore "$backup"; then
+    if restore "$safety" && live_session && reload_and_check; then start_idle_if_enabled || true; fi
+    die "Restore failed. Pre-rollback snapshot: $safety"
+fi
 printf 'Restored %s (pre-rollback state saved to %s).\n' "$backup" "$safety"
 if live_session; then
     reload_and_check || die 'Files restored, but reload check failed. Log out and back in.'
+    start_idle_if_enabled || exit 1
 else
     printf 'No live Hyprland session in this shell. Log out and back in to load the restored configuration.\n'
 fi

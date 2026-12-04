@@ -21,7 +21,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
 | Bar/dock, wallpaper, notifications, launcher | Undecided | Not managed | Future |
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
-| Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Foreground trial config; install/test pending | hypridle.conf |
+| Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Four idle actions reported working; background startup pending device acceptance | hypridle.conf; session helper idle-start; private runtime log |
 | Brightness control | systemd-logind SetBrightness via existing busctl; brightnessctl retained for read-only/legacy use | Direct logind API confirmed; helper retest pending | intel_backlight, managed rice-ubuntu-1-brightness.py |
 | Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS rounded card, local art, title/artist, read-only progress and native clickable controls (playing/paused) |
 | Weather | Open-Meteo public noncommercial API, Miami, Florida | Owner reports working; city-only label retest pending | Python standard library; manual TOML and private cache; Hyprland session worker |

@@ -127,6 +127,9 @@ grep -Fxq "    on-timeout = python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-brightne
 grep -Fxq "    on-resume = python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-brightness.py restore" "$idle"
 for seconds in 120 300 480 900; do grep -Fxq "    timeout = $seconds" "$idle"; done
 pass 'logind brightness callbacks deployed; idle timings preserved'
+grep -Fxq "exec-once = bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh idle-start" "$overlay"
+grep -Fxq "dispatch exec bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh idle-start" "$XDG_STATE_HOME/mock-dispatch.log"
+pass 'background idle autostart and current-session dispatch configured'
 pass 'first apply, session templates and backup'
 bash "$apply"
 cmp "$tmp/managed-main" "$main"

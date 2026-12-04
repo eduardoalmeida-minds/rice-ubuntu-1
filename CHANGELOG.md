@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Enable managed background Hypridle
+
+- Owner reports dimming works alongside idle lock, DPMS and suspend. Enable Hyprland login startup and post-apply launch with duplicate guard and private log.
+- Restart only verified current-session managed Hypridle during live apply/rollback, restoring brightness before mutation. No idle-policy or privilege changes.
+- Isolated lifecycle tests passed; full deployment and real background lifecycle verification pending.
+
+
 ## 2026-12-04 — Fix idle backlight permissions via logind
 
 - Owner confirms idle lock, DPMS and suspend work; brightnessctl direct write is denied, but native logind brightness commands succeed.

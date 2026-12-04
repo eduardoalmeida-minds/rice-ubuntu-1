@@ -24,7 +24,7 @@ Run apply from a terminal inside Hyprland. No root privileges, package installs,
 sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil
 ```
 
-Read [session security](docs/SESSION_SECURITY.md) before first lock and idle trial. Apply will refuse missing or incompatible dependencies. No automatic idle startup yet; test PAM first.
+Read [session security](docs/SESSION_SECURITY.md) before first lock and idle trial. Apply will refuse missing or incompatible dependencies. Hypridle now starts in the background after apply and at Hyprland login. Stop the old foreground trial with Ctrl+C before the first update.
 
 ## Every update
 
@@ -43,6 +43,7 @@ python3 tests/lock_background.py
 python3 tests/lock_media.py
 python3 tests/weather.py
 python3 tests/brightness.py
+bash tests/idle-lifecycle.sh
 bash tests/deployment.sh
 ```
 
@@ -63,7 +64,7 @@ Rollback restores the main config, managed overlay and session configuration fil
 - Existing hyprland.conf is retained. The installer appends a marked source directive and generates one managed overlay from the modular files in config/hypr/conf.
 - Explicitly overridden shortcuts are unbound before rebinding. Other original bindings remain.
 - No third-party dotfile scripts, secrets, VPN materials, or personal credentials belong in this repository.
-- Manual lock and idle trial are implemented but not accepted; application routing, launcher and screenshot tools remain unimplemented. **Do not leave this Hyprland session unattended without a working locker.**
+- Manual locking and all four idle actions are owner-reported working; background startup and remaining security checks need device verification; application routing, launcher and screenshot tools remain unimplemented. **Do not leave this Hyprland session unattended without a working locker.**
 - Firefox and Nautilus are provisional shortcuts; if not installed, those shortcuts won't launch anything.
 - This initial configuration requires testing on the actual laptop. See [test checklist](docs/TESTING.md).
 
@@ -71,7 +72,7 @@ See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHAN
 
 ## Lock screen
 
-Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg with an inset rounded frosted module. Rerun apply after changing the image. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Idle autostart remains disabled.
+Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg with an inset rounded frosted module. Rerun apply after changing the image. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Managed idle autostart is enabled.
 
 The lock screen now includes a local player card which stays present when playback is paused. Track information and local artwork are visible while locked. Weather sits below the date. The quick-lock shortcut uses the physical L key code; `scripts/check.sh` reports available per-mode launch diagnostics. Native fade is owner-confirmed at 996bb32; current tuning is 900ms in and 700ms out, not an exact staged blur. The battery icon reflects charge and the media buttons are aligned for the native 1920px viewport.
 
@@ -79,4 +80,4 @@ The lock screen now includes a local player card which stays present when playba
 
 Miami, Florida is the manually configured city. The separate Hyprland worker refreshes Open-Meteo data; the lock screen reads the local cache only. No automatic location detection or extra package. Change city and coordinates together in the tracked location TOML, then apply. See [weather integration](docs/WEATHER.md) for controls, attribution and offline behavior.
 
-Idle dimming uses the existing systemd-logind SetBrightness API on the confirmed intel_backlight device. No sudo, permissions or driver changes. See SESSION_SECURITY.md for the quick dim/restore test and restarting the foreground Hypridle trial.
+Idle dimming uses the existing systemd-logind SetBrightness API on the confirmed intel_backlight device. No sudo, permissions or driver changes. See SESSION_SECURITY.md for the quick dim/restore test and background startup and recovery.

@@ -43,7 +43,7 @@ Record actual owner acceptance in STATUS.md. A successful mock suite or Git comm
 
 ## Phase 03 manual acceptance (pending)
 
-Follow SESSION_SECURITY.md in order. Check installed versions, no config errors, correct lock coverage and wrong/correct password behavior, clock/date, battery, local avatar or fallback, media controls for playing/paused players, solid background and native fades. Verify no keyboard indicator or private notifications. Test idle in foreground only after manual authentication succeeds: dim/restore, 5min lock, 8min DPMS off/on, 15min battery suspend, AC no inactivity suspend, media inhibitors, explicit suspend/wake and lid closure. Keep the machine attended until complete. Mock tests extend file ownership, session template installation and rollback coverage; they do not exercise PAM or actual compositor behavior.
+Follow SESSION_SECURITY.md in order. Check installed versions, no config errors, correct lock coverage and wrong/correct password behavior, clock/date, battery, local avatar or fallback, media controls for playing/paused players, solid background and native fades. Verify no keyboard indicator or private notifications. After manual authentication succeeds, verify managed background idle: dim/restore, 5min lock, 8min DPMS off/on, 15min battery suspend, AC no inactivity suspend, media inhibitors, explicit suspend/wake and lid closure. Keep the machine attended until complete. Mock tests extend file ownership, session template installation and rollback coverage; they do not exercise PAM or actual compositor behavior.
 
 ### Revised wallpaper and transition acceptance
 
@@ -60,7 +60,7 @@ On the actual laptop:
 - Super+Shift+L or direct quick-lock command locks immediately, with no fade.
 - Confirm clock/date, avatar, username/password, cached weather, battery and media controls for playing/paused players. The keyboard layout label stays absent.
 - Test at the target 1920x1200/125%; other aspect ratios and monitor hotplug require real checks.
-- Proceed to foreground idle validation only after the manual/fallback paths work.
+- Verify managed background idle after the manual/fallback paths work.
 
 ### Media card and alternate binding
 
@@ -81,3 +81,7 @@ Deployment assertions cover the fallback silhouette/frame and an optional local 
 ### Logind brightness correction
 
 Run `python3 tests/brightness.py` for fake sysfs and mocked D-Bus tests. Deployment assertions verify the managed helper and both idle callbacks, with all four timeouts unchanged. On the laptop stop Hypridle, apply, use the direct dim/restore command in SESSION_SECURITY.md from a moderate brightness, and confirm it returns to exactly the prior level rather than 100%. Restart foreground Hypridle, wait 120s without activity, and verify dim and restore upon mouse movement. Also verify an already-low brightness is not raised. Owner already reports the other idle actions work; confirm the remaining AC/battery, wake authentication, lid and inhibitor cases before enabling autostart. The full updated deployment suite has not been run for this commit.
+
+### Background idle lifecycle
+
+Run `bash tests/idle-lifecycle.sh` for isolated ownership, stop/restore, dispatch and offline/disabled tests. Deployment tests assert the autostart rule and dispatch. On the laptop stop the old foreground trial once, apply, verify one daemon and its log, close the terminal and verify the daemon, then verify after next login. Apply again with managed Hypridle running; it should restart once. Rollback to a snapshot before autostart only when ready and verify it stops; apply again. Confirm exact restore, wake authentication, lid, inhibitors and AC no-suspend. Full deployment and real compositor lifecycle tests remain pending.

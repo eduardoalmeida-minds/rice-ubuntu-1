@@ -112,6 +112,7 @@ if ! grep -Fxq -- "$marker" "$main"; then
     printf '\n%s\n%s\n' "$marker" "$source_line" >> "$stage/hyprland.conf"
 fi
 backup="$(snapshot)" || die 'Could not create backup; no changes applied.'
+stop_idle_for_update
 printf '%s\n' "$(basename -- "$backup")" > "$state/latest"
 printf 'Backup: %s\n' "$backup"
 
@@ -125,6 +126,7 @@ if install_session && atomic_copy "$stage/rice-ubuntu-1.conf" "$overlay" &&
    atomic_copy "$stage/hyprland.conf" "$main" &&
    reload_and_check; then
     printf 'Rice applied. No configuration errors reported. Test using docs/TESTING.md.\n'
+    start_idle_if_enabled || exit 1
     # Start the weather worker in the running session after a successful apply.
     # exec-once handles future logins; the worker uses a per-session singleton lock.
     if [[ "$(hyprctl dispatch exec "python3 $config_dir/rice-ubuntu-1-weather.py worker" 2>/dev/null)" != ok* ]]; then
@@ -134,7 +136,7 @@ else
     printf 'Apply failed; restoring pre-apply configuration.\n' >&2
     restore "$backup" || die "Automatic rollback failed. Run bash scripts/rollback.sh from a TTY."
     if live_session; then
-        reload_and_check || printf 'Restored files; reload check failed. Log out and back in.\n' >&2
+        if reload_and_check; then start_idle_if_enabled || true; else printf 'Restored files; reload check failed. Log out and back in.\n' >&2; fi
     fi
     exit 1
 fi

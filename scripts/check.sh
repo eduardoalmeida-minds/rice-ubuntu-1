@@ -23,7 +23,13 @@ for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi
 printf '\n=== Session security ===\n'
-if pgrep -u "$UID" -x hypridle >/dev/null; then echo 'hypridle: running'; else echo 'hypridle: not running (manual trial only)'; fi
+if grep -Fxq "exec-once = bash $config/rice-ubuntu-1-session.sh idle-start" "$config/rice-ubuntu-1.conf" 2>/dev/null; then echo 'hypridle autostart: enabled'; else echo 'hypridle autostart: not configured'; fi
+if pgrep -u "$UID" -ax hypridle; then echo 'hypridle: running (verify only one instance)'; else echo 'hypridle: NOT RUNNING'; fi
+idle_log="${XDG_RUNTIME_DIR:-/nonexistent}/rice-ubuntu-1-hypridle.log"
+if [[ -r "$idle_log" ]]; then
+    printf '\n--- Last managed Hypridle startup ---\n'
+    grep -E '^\[rice\]|Registered timeout rule|found [0-9]+ rules|Sleep inhibition enabled|[Ee]rror|failed' "$idle_log" | tail -n 20 || true
+fi
 [[ ! -r /etc/pam.d/hyprlock ]] || echo 'Hyprlock PAM service: present'
 for mode in lock quick-lock auto-lock; do
     log="${XDG_RUNTIME_DIR:-/nonexistent}/rice-ubuntu-1-$mode.log"

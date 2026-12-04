@@ -29,9 +29,8 @@ for name in "${extra_files[@]}"; do
         [[ -f "$target" ]] && grep -Fxq -- "$file_marker" "$target" || die "Unmanaged session file: $target"
     fi
 done
-# Phase 03 idle is a foreground trial; stop it before changing its files.
-pgrep -u "$UID" -x hypridle >/dev/null 2>&1 && die 'Stop the running hypridle trial (Ctrl+C in its terminal) before applying or rolling back.'
-true
+# Managed Hypridle lifecycle (unmanaged/other-session processes are protected).
+source "$repo_dir/scripts/idle-lifecycle.sh"
 
 atomic_copy() {
     local src="$1" dst="$2" tmp
