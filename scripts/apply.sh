@@ -12,6 +12,11 @@ for cmd in hyprlock hypridle brightnessctl playerctl python3 sha256sum; do
 done
 [[ "$(hyprlock -V)" == *"0.9.2"* ]] || die 'Review hyprlock compatibility (target 0.9.2).'
 [[ "$(hypridle -V)" == *"0.1.7"* ]] || die 'Review hypridle compatibility (target 0.1.7).'
+for cmd in hyprpaper rofi; do
+    command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install hyprpaper rofi'
+done
+[[ "$(hyprpaper -v)" == *"0.8.3"* ]] || die 'Review Hyprpaper compatibility (target 0.8.3).'
+[[ "$(rofi -version)" == *"2.0.0"* ]] || die 'Review Rofi compatibility (target 2.0.0).'
 [[ "$config_dir" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'Config path contains unsupported characters for native command templates.'
 [[ "$state" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'State path contains unsupported characters for native command templates.'
 python3 -c 'import PIL' >/dev/null 2>&1 || die 'Install the official Ubuntu python3-pil package.'
@@ -22,9 +27,38 @@ else
     [[ ! -e "$overlay" ]] || die 'An unmanaged file already exists at the overlay path.'
 fi
 
+wallpaper_preflight || die 'Resolve the wallpaper backend conflict before applying.'
 # Assemble the whole overlay before writing anything.
 stage="$(mktemp -d -- "$state/stage.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
+# Stage both independent selections. First apply prompts for desktop; retains the approved
+# Pikachu lock image if available. Optional --desktop/--lock arguments are literal paths.
+python3 "$repo_dir/scripts/wallpaper.py" prepare "$config_dir" "$state" "$stage" "$@" || die 'Wallpaper preparation cancelled or failed; no configuration changed.'
+desktop_values="$(python3 "$repo_dir/scripts/wallpaper.py" values "$stage/rice-ubuntu-1-desktop-theme.toml")"
+lock_values="$(python3 "$repo_dir/scripts/wallpaper.py" values "$stage/rice-ubuntu-1-lock-theme.toml")"
+mapfile -t desktop_fields <<< "$desktop_values"
+mapfile -t lock_fields <<< "$lock_values"
+[[ ${#desktop_fields[@]} == 5 && ${#lock_fields[@]} == 5 ]] || die 'Invalid staged theme values.'
+desktop_surface="${desktop_fields[1]}"
+desktop_foreground="${desktop_fields[2]}"
+desktop_primary="${desktop_fields[3]}"
+desktop_secondary="${desktop_fields[4]}"
+lock_surface="${lock_fields[1]}"
+lock_foreground="${lock_fields[2]}"
+lock_primary="${lock_fields[3]}"
+lock_secondary="${lock_fields[4]}"
+theme_tokens() {
+    local value="$1"
+    value="${value//@DESKTOP_SURFACE@/$desktop_surface}"
+    value="${value//@DESKTOP_FOREGROUND@/$desktop_foreground}"
+    value="${value//@DESKTOP_PRIMARY@/$desktop_primary}"
+    value="${value//@DESKTOP_SECONDARY@/$desktop_secondary}"
+    value="${value//@LOCK_SURFACE@/$lock_surface}"
+    value="${value//@LOCK_FOREGROUND@/$lock_foreground}"
+    value="${value//@LOCK_PRIMARY@/$lock_primary}"
+    value="${value//@LOCK_SECONDARY@/$lock_secondary}"
+    printf '%s' "$value"
+}
 shopt -s nullglob
 parts=("$repo_dir"/config/hypr/conf/*.conf)
 (( ${#parts[@]} > 0 )) || die 'No configuration modules found.'
@@ -33,13 +67,15 @@ parts=("$repo_dir"/config/hypr/conf/*.conf)
     for part in "${parts[@]}"; do
         printf '\n# --- %s ---\n' "$(basename -- "$part")"
         content="$(cat -- "$part")"
-        printf '%s\n' "${content//@CONFIG_DIR@/$config_dir}"
+        content="$(theme_tokens "${content//@CONFIG_DIR@/$config_dir}")"
+        [[ ! "$content" =~ @[A-Z_]+@ ]] || die "Unresolved overlay token in $part"
+        printf '%s\n' "$content"
         printf '\n'
     done
 } > "$stage/rice-ubuntu-1.conf"
 # Pre-render the wallpaper only during apply, not while acquiring a session lock.
-wallpaper="$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg"
-python3 "$repo_dir/scripts/render-lock-background.py" "$wallpaper" "$stage/lock-background.png"
+wallpaper="${lock_fields[0]}"
+python3 "$repo_dir/scripts/render-lock-background.py" "$wallpaper" "$stage/lock-background.png" --palette "$stage/rice-ubuntu-1-lock-theme.toml" --avatar "$stage/lock-avatar.png"
 assets="$state/assets"
 [[ ! -L "$assets" ]] || die "Refusing symbolic-link asset directory: $assets"
 mkdir -p -- "$assets"
@@ -52,6 +88,17 @@ if [[ -e "$background" || -L "$background" ]]; then
     cmp -s -- "$stage/lock-background.png" "$background" || die "Cached background does not match its digest."
 else
     mv -- "$stage/lock-background.png" "$background"
+fi
+# Immutable monochrome fallback avatar, generated from the lock palette.
+avatar_digest="$(sha256sum "$stage/lock-avatar.png")"
+avatar_digest="${avatar_digest%% *}"
+[[ "$avatar_digest" =~ ^[a-f0-9]{64}$ ]] || die 'Invalid avatar image digest.'
+lock_avatar="$assets/avatar-$avatar_digest.png"
+if [[ -e "$lock_avatar" || -L "$lock_avatar" ]]; then
+    [[ -f "$lock_avatar" && ! -L "$lock_avatar" ]] || die "Invalid existing avatar asset: $lock_avatar"
+    cmp -s -- "$stage/lock-avatar.png" "$lock_avatar" || die 'Cached avatar does not match its digest.'
+else
+    mv -- "$stage/lock-avatar.png" "$lock_avatar"
 fi
 # Immutable transparent initial media card; no media query during deployment.
 python3 "$repo_dir/config/hypr/session/rice-ubuntu-1-media.py" blank "$stage/media-blank.png"
@@ -80,7 +127,7 @@ fi
 # Old snapshots retain their immutable asset paths. No wallpaper or screenshot enters Git.
 profile_widget=""
 if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then
-    printf -v profile_widget 'image {\n    monitor =\n    path = %s\n    size = 116\n    rounding = -1\n    border_size = 2\n    border_color = rgba(FFFFFF65)\n    position = -30.7%%, 2.5%%\n    halign = center\n    valign = center\n    zindex = 3\n}' "$HOME/.face"
+    printf -v profile_widget 'image {\n    monitor =\n    path = %s\n    size = 116\n    rounding = -1\n    border_size = 2\n    border_color = rgba(@LOCK_SECONDARY@65)\n    position = -30.7%%, 2.5%%\n    halign = center\n    valign = center\n    zindex = 3\n}' "$HOME/.face"
 fi
 for name in "${extra_files[@]}"; do
     source_name="$name"
@@ -101,6 +148,8 @@ for name in "${extra_files[@]}"; do
     content="${content//@BATTERY_BLANK@/$battery_blank}"
     content="${content//@CONFIG_DIR@/$config_dir}"
     content="${content//@PROFILE_WIDGET@/$profile_widget}"
+    content="${content//@LOCK_AVATAR@/$lock_avatar}"
+    content="$(theme_tokens "$content")"
     if [[ "$content" =~ @[A-Z_]+@ ]]; then die "Unresolved template token in $name"; fi
     printf '%s\n' "$content" > "$stage/$name"
     if [[ "$name" == *.sh ]]; then bash -n "$stage/$name" || die "Invalid script: $name"; fi
@@ -118,13 +167,13 @@ printf 'Backup: %s\n' "$backup"
 
 install_session() {
     local name
-    for name in "${extra_files[@]}"; do
+    for name in "${extra_files[@]}" "${theme_files[@]}"; do
         atomic_copy "$stage/$name" "$config_dir/$name" || return 1
     done
 }
 if install_session && atomic_copy "$stage/rice-ubuntu-1.conf" "$overlay" &&
    atomic_copy "$stage/hyprland.conf" "$main" &&
-   reload_and_check; then
+   reload_and_check && wallpaper_sync "$backup"; then
     printf 'Rice applied. No configuration errors reported. Test using docs/TESTING.md.\n'
     start_idle_if_enabled || exit 1
     # Start the weather worker in the running session after a successful apply.
@@ -136,7 +185,12 @@ else
     printf 'Apply failed; restoring pre-apply configuration.\n' >&2
     restore "$backup" || die "Automatic rollback failed. Run bash scripts/rollback.sh from a TTY."
     if live_session; then
-        if reload_and_check; then start_idle_if_enabled || true; else printf 'Restored files; reload check failed. Log out and back in.\n' >&2; fi
+        if reload_and_check; then
+            wallpaper_sync "$stage" || printf 'Restored files; wallpaper recovery needs a new login.\n' >&2
+            start_idle_if_enabled || true
+        else
+            printf 'Restored files; reload check failed. Log out and back in.\n' >&2
+        fi
     fi
     exit 1
 fi

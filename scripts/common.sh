@@ -13,7 +13,8 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/rice-ubuntu-1"
 backups="$state/backups"
 marker='# rice-ubuntu-1: managed source'
 extra_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py)
-managed_files=(rice-ubuntu-1.conf "${extra_files[@]}")
+theme_files=(rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf)
+managed_files=(rice-ubuntu-1.conf "${extra_files[@]}" "${theme_files[@]}")
 file_marker='# rice-ubuntu-1: managed session file'
 mkdir -p -- "$backups"
 # Prevent concurrent changes by this project's scripts.
@@ -22,7 +23,7 @@ flock -n 9 || die 'Another rice apply or rollback is running.'
 [[ -d "$config_dir" && -f "$main" && ! -L "$main" ]] || die "Expected a regular Hyprland config: $main"
 [[ ! -L "$overlay" ]] || die "Refusing to overwrite a symbolic link: $overlay"
 # Never overwrite user-owned files, including a pre-existing hypridle.conf.
-for name in "${extra_files[@]}"; do
+for name in "${extra_files[@]}" "${theme_files[@]}"; do
     target="$config_dir/$name"
     [[ ! -L "$target" ]] || die "Refusing symbolic link: $target"
     if [[ -e "$target" ]]; then
@@ -31,6 +32,7 @@ for name in "${extra_files[@]}"; do
 done
 # Managed Hypridle lifecycle (unmanaged/other-session processes are protected).
 source "$repo_dir/scripts/idle-lifecycle.sh"
+source "$repo_dir/scripts/wallpaper-lifecycle.sh"
 
 atomic_copy() {
     local src="$1" dst="$2" tmp

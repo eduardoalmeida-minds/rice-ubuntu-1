@@ -17,6 +17,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 SIZE = 376
 BATTERY_SIZE = 256
 SCALE = 2
+# Substituted at deployment from the independent lock-screen palette.
+PALETTE = {"surface": "@LOCK_SURFACE@", "foreground": "@LOCK_FOREGROUND@", "primary": "@LOCK_PRIMARY@", "secondary": "@LOCK_SECONDARY@"}
+
+
+def rgba(role, alpha=255):
+    return tuple(bytes.fromhex(PALETTE[role])) + (alpha,)
+
 ACTIVE = {"Playing", "Paused"}
 ACTIONS = {"previous", "play-pause", "next"}
 PLAYER = re.compile(r"[A-Za-z0-9_.-]{1,200}\Z")
@@ -112,29 +119,29 @@ def render(data):
         draw.text((x * SCALE, y * SCALE), value + ("…" if value != full else ""), font=face, fill=color, anchor="lt")
     regular, bold, small = font(12), font(14, True), font(10)
     # Square transparent canvas: Hyprlock sizes images by their smaller dimension.
-    draw.rounded_rectangle(box(0, 136, SIZE - 1, 104), radius=18 * SCALE, fill=(13, 22, 37, 210), outline=(255, 255, 255, 35), width=2)
+    draw.rounded_rectangle(box(0, 136, SIZE - 1, 104), radius=18 * SCALE, fill=rgba("surface", 242), outline=rgba("secondary", 90), width=2)
     art = art_image(data.get("art", ""))
     if art is not None:
         mask = Image.new("L", art.size)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, 127, 127), radius=18, fill=255)
         image.paste(art, (12 * SCALE, 156 * SCALE), mask)
     else:
-        draw.rounded_rectangle(box(12, 156, 64, 64), radius=9 * SCALE, fill=(58, 70, 91, 255))
-        ink = (236, 241, 250, 255)
+        draw.rounded_rectangle(box(12, 156, 64, 64), radius=9 * SCALE, fill=rgba("surface"), outline=rgba("secondary", 120))
+        ink = rgba("foreground")
         draw.ellipse(box(30, 190, 12, 9), fill=ink)
         draw.ellipse(box(46, 185, 12, 9), fill=ink)
         draw.line([(40 * SCALE, 195 * SCALE), (40 * SCALE, 176 * SCALE), (56 * SCALE, 171 * SCALE), (56 * SCALE, 190 * SCALE)], fill=ink, width=3 * SCALE)
-    text(88, 150, data.get("title") or "Unknown track", bold, (245, 247, 252, 255), 164)
-    text(88, 170, data.get("artist") or data["player"].split(".")[0], regular, (190, 201, 218, 255), 164)
+    text(88, 150, data.get("title") or "Unknown track", bold, rgba("foreground"), 164)
+    text(88, 170, data.get("artist") or data["player"].split(".")[0], regular, rgba("foreground"), 164)
     position, length = seconds(data.get("position")), seconds(data.get("length"))
     if length:
         position = min(position, length)
-        draw.rounded_rectangle(box(88, 192, 164, 4), radius=4, fill=(94, 107, 126, 255))
+        draw.rounded_rectangle(box(88, 192, 164, 4), radius=4, fill=rgba("secondary", 100))
         if position:
-            draw.rounded_rectangle(box(88, 192, 164 * position / length, 4), radius=4, fill=(248, 210, 112, 255))
-    text(88, 203, duration(position) + (" / " + duration(length) if length else " / --:--"), small, (190, 201, 218, 255), 164)
+            draw.rounded_rectangle(box(88, 192, 164 * position / length, 4), radius=4, fill=rgba("primary"))
+    text(88, 203, duration(position) + (" / " + duration(length) if length else " / --:--"), small, rgba("foreground"), 164)
     # The actual buttons are native clickable labels, centered over these positions.
-    draw.ellipse(box(292, 173, 30, 30), fill=(66, 79, 99, 255))
+    draw.ellipse(box(292, 173, 30, 30), fill=rgba("surface"), outline=rgba("secondary", 120))
     return image
 
 
@@ -164,17 +171,13 @@ def render_battery(percent, status):
     text = "Battery unavailable" if percent is None else f"Battery {percent}%"
     if percent is not None and status in ("Charging", "Full"):
         text += f" · {status}"
-    ink = (237, 241, 248, 255)
-    if percent is None:
-        color = (160, 174, 194, 255)
-    elif status in ("Charging", "Full"):
-        color = (132, 219, 170, 255)
-    elif percent <= 10:
-        color = (244, 117, 117, 255)
-    elif percent <= 20:
-        color = (248, 210, 112, 255)
-    else:
-        color = (172, 219, 246, 255)
+    elif percent is not None and percent <= 10:
+        text += " · Critical"
+    elif percent is not None and percent <= 20:
+        text += " · Low"
+    # Fill level and explicit text convey status without unrelated colors.
+    ink = rgba("foreground")
+    color = ink
     icon_width, gap = 32 * SCALE, 9 * SCALE
     text_width = draw.textlength(text, font=face)
     x = round((image.width - icon_width - gap - text_width) / 2)

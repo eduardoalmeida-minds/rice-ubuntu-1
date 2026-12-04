@@ -10,7 +10,7 @@ cp -R "$repo/scripts" "$repo/config" "$tmp/repo/"
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
 export HYPRLAND_INSTANCE_SIGNATURE=mock PATH="$tmp/bin:$PATH"
 mkdir -p "$HOME/Pictures/Wallpapers"
-python3 -c 'from PIL import Image; import sys; Image.new("RGB", (320, 200), "steelblue").save(sys.argv[1])' "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg"
+python3 -c 'from PIL import Image; import sys; Image.new("RGB", (320, 200), "steelblue").save(sys.argv[1]); Image.new("RGB", (320, 200), "gold").save(sys.argv[2]); Image.new("RGB", (320, 200), "purple").save(sys.argv[3])' "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg" "$HOME/Pictures/Wallpapers/desktop.png" "$HOME/Pictures/Wallpapers/other.png"
 main="$XDG_CONFIG_HOME/hypr/hyprland.conf"
 overlay="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1.conf"
 state="$XDG_STATE_HOME/rice-ubuntu-1"
@@ -36,8 +36,12 @@ printf '#!/bin/bash\necho hypridle v0.1.7\n' > "$tmp/bin/hypridle"
 printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/brightnessctl"
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/playerctl"
 printf '#!/bin/bash\nexit 99\n' > "$tmp/bin/busctl"
-chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py)
+printf '#!/bin/bash\necho hyprpaper v0.8.3\n' > "$tmp/bin/hyprpaper"
+printf '#!/bin/bash\necho Version: 2.0.0\n' > "$tmp/bin/rofi"
+# Mock process discovery: no real daemons are touched.
+printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/pgrep"
+chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl,hyprpaper,rofi,pgrep}
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -67,7 +71,7 @@ reject bash "$apply"
 grep -qx 'personal idle config' "$XDG_CONFIG_HOME/hypr/hypridle.conf"
 rm "$XDG_CONFIG_HOME/hypr/hypridle.conf"
 pass 'unmanaged idle configuration protected'
-bash "$apply"
+bash "$apply" --desktop "$HOME/Pictures/Wallpapers/desktop.png"
 first="$(cat "$state/latest")"
 cmp "$tmp/original" "$state/backups/$first/hyprland.conf"
 grep -Fqx "source = $overlay" "$main"
@@ -135,6 +139,21 @@ pass 'logind brightness callbacks deployed; idle timings preserved'
 grep -Fxq "exec-once = bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh idle-start" "$overlay"
 grep -Fxq "dispatch exec bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh idle-start" "$XDG_STATE_HOME/mock-dispatch.log"
 pass 'background idle autostart and current-session dispatch configured'
+grep -Fxq "exec-once = bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh wallpaper-start" "$overlay"
+grep -Fxq "dispatch exec bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh wallpaper-start" "$XDG_STATE_HOME/mock-dispatch.log"
+python3 - "$XDG_CONFIG_HOME/hypr" <<'PY'
+import sys, tomllib, pathlib, re
+config = pathlib.Path(sys.argv[1])
+desktop, lock = (tomllib.loads((config / f"rice-ubuntu-1-{target}-theme.toml").read_text()) for target in ("desktop", "lock"))
+roles = ("surface", "foreground", "primary", "secondary")
+assert desktop["mode"] != lock["mode"]
+assert f'col.active_border = rgb({desktop["primary"]})' in (config / "rice-ubuntu-1.conf").read_text()
+for name in ("rice-ubuntu-1-lock.conf", "rice-ubuntu-1-lock-visual.conf"):
+    content = (config / name).read_text()
+    assert set(re.findall(r'rgba?\(([A-F0-9]{6})(?:[A-F0-9]{2})?\)', content)) <= {lock[r] for r in roles}
+assert desktop["image"] in (config / "rice-ubuntu-1-hyprpaper.conf").read_text()
+PY
+pass 'independent palette deployment and native wallpaper startup'
 pass 'first apply, session templates and backup'
 bash "$apply"
 cmp "$tmp/managed-main" "$main"
@@ -171,6 +190,22 @@ cmp "$tmp/managed-main" "$main"
 cmp "$tmp/managed-overlay" "$overlay"
 mv "$tmp/location-original" "$location_template"
 pass 'invalid weather location rejected before deployment'
+# A desktop-only change must preserve the lock theme and generated profiles/widgets.
+bash "$apply" --desktop "$HOME/Pictures/Wallpapers/other.png"
+for f in rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf rice-ubuntu-1-media.py; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
+! cmp -s "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/rice-ubuntu-1-desktop-theme.toml"
+cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/changed-desktop"
+cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-hyprpaper.conf" "$tmp/changed-paper"
+bash "$apply" --lock "$HOME/Pictures/Wallpapers/other.png"
+cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/changed-desktop"
+cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-hyprpaper.conf" "$tmp/changed-paper"
+! cmp -s "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-theme.toml" "$tmp/rice-ubuntu-1-lock-theme.toml"
+printf 'bad image' > "$HOME/Pictures/Wallpapers/bad.png"
+cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-theme.toml" "$tmp/changed-lock"
+reject bash "$apply" --lock "$HOME/Pictures/Wallpapers/bad.png"
+cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-theme.toml" "$tmp/changed-lock"
+cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/changed-desktop"
+pass 'desktop/lock changes independent; invalid selection leaves both active manifests intact'
 reject bash "$rollback" '../invalid'
 pass 'invalid rollback target rejected'
 env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"

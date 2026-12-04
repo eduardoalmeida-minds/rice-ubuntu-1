@@ -14,6 +14,7 @@ root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("media", root / "config/hypr/session/rice-ubuntu-1-media.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+m.PALETTE = {"surface": "182435", "foreground": "E8F0FA", "primary": "B7D4F1", "secondary": "D0BDEA"}
 active = "Playing"
 commands = []
 
@@ -64,13 +65,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert m.read_battery(supply.parent) == (None, "Unknown")
     assert m.read_battery(Path(tmp) / "missing") == (None, "Unknown")
     assert m.render_battery(0, "Discharging").size == (512, 512)
-    regular_fill = (172, 219, 246, 255)
+    regular_fill = m.rgba("foreground")
     def fill_pixels(percent):
         return sum(pixel == regular_fill for pixel in m.render_battery(percent, "Discharging").getdata())
     assert 0 < fill_pixels(30) < fill_pixels(65) < fill_pixels(100)
-    assert (244, 117, 117, 255) in set(m.render_battery(5, "Discharging").getdata())
-    assert (248, 210, 112, 255) in set(m.render_battery(15, "Discharging").getdata())
-    assert (132, 219, 170, 255) in set(m.render_battery(50, "Charging").getdata())
+    allowed = {m.rgba(role)[:3] for role in m.PALETTE}
+    for percent, status in ((5, "Discharging"), (15, "Discharging"), (50, "Charging"), (None, "Unknown")):
+        battery = m.render_battery(percent, status)
+        assert {p[:3] for p in battery.getdata() if p[3]} <= allowed
+    assert {p[:3] for p in card.getdata() if p[3]} <= allowed
     m.read_battery = lambda: (45, "Discharging")
     battery_path = Path(tmp) / "battery.png"
     assert invoke("battery-render") == str(battery_path)

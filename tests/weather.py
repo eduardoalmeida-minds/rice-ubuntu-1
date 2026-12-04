@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cache = Path(tmp)
     assert w.display(city, now, cache) == "Weather unavailable"
     assert w.refresh(city, True, cache, now, sample)
-    assert w.display(city, now, cache) == "⛅ 26°C · Partly cloudy"
+    assert w.display(city, now, cache) == "☁︎ 26°C · Partly cloudy"
     assert w.refresh(city, True, cache, now + 899, sample)
     assert len(calls) == 1
     assert w.refresh(city, True, cache, now + 900, sample)

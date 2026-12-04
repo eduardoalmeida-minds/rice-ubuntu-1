@@ -26,16 +26,16 @@ STALE = 1800
 EXPIRE = 21600
 MAX_BYTES = 65536
 CONDITIONS = {
-    0: ("☀", "Clear"), 1: ("☀", "Mostly clear"), 2: ("⛅", "Partly cloudy"),
-    3: ("☁", "Overcast"), 45: ("≋", "Fog"), 48: ("≋", "Freezing fog"),
-    **dict.fromkeys((51, 53, 55), ("☂", "Drizzle")),
-    **dict.fromkeys((56, 57), ("☂", "Freezing drizzle")),
-    **dict.fromkeys((61, 63, 65), ("☂", "Rain")),
-    **dict.fromkeys((66, 67), ("☂", "Freezing rain")),
-    **dict.fromkeys((71, 73, 75, 77), ("❄", "Snow")),
-    **dict.fromkeys((80, 81, 82), ("☂", "Showers")),
-    **dict.fromkeys((85, 86), ("❄", "Snow showers")),
-    **dict.fromkeys((95, 96, 99), ("⚡", "Thunderstorms")),
+    0: ("☀︎", "Clear"), 1: ("☀︎", "Mostly clear"), 2: ("☁︎", "Partly cloudy"),
+    3: ("☁︎", "Overcast"), 45: ("≋", "Fog"), 48: ("≋", "Freezing fog"),
+    **dict.fromkeys((51, 53, 55), ("☂︎", "Drizzle")),
+    **dict.fromkeys((56, 57), ("☂︎", "Freezing drizzle")),
+    **dict.fromkeys((61, 63, 65), ("☂︎", "Rain")),
+    **dict.fromkeys((66, 67), ("☂︎", "Freezing rain")),
+    **dict.fromkeys((71, 73, 75, 77), ("❄︎", "Snow")),
+    **dict.fromkeys((80, 81, 82), ("☂︎", "Showers")),
+    **dict.fromkeys((85, 86), ("❄︎", "Snow showers")),
+    **dict.fromkeys((95, 96, 99), ("ϟ", "Thunderstorms")),
 }
 
 
