@@ -60,7 +60,7 @@ Rollback restores the main config, managed overlay and session configuration fil
 
 ## Scope
 
-- Existing GNOME/GDM, graphics drivers and Hyprland startup, touchpad, and multimedia settings stay intact.
+- Existing GNOME/GDM, graphics drivers, base Hyprland configuration, touchpad bindings and multimedia settings stay intact. Workspace swipe distance and completion threshold are explicitly tuned in 20-input-layout.conf.
 - Existing hyprland.conf is retained. The installer appends a marked source directive and generates one managed overlay from the modular files in config/hypr/conf.
 - Explicitly overridden shortcuts are unbound before rebinding. Other original bindings remain.
 - No third-party dotfile scripts, secrets, VPN materials, or personal credentials belong in this repository.

@@ -110,3 +110,7 @@ Keep the approved 120/300/480/900-second policy, including inhibitors and batter
 ## Phase 03 — Background idle startup
 
 Owner reports dimming works after the logind fix and wants Hypridle without an open terminal. Enable native Hyprland autostart and post-apply launch, with a singleton wrapper and private log. Restart only the identified managed daemon during future apply/rollback. Preserve all timeout values, inhibitors, battery-only inactivity suspend and authentication. No system-wide services or privilege changes. Lid, wake authentication, inhibitor and AC checks remain pending explicit confirmation.
+
+## Phase 02 refinement — workspace swipe sensitivity
+
+Owner requests shorter, easier touchpad workspace switches before Phase 04 because long drags frequently snap back. Tune the native Hyprland 0.53.x gestures settings: workspace_swipe_distance = 180 and workspace_swipe_cancel_ratio = 0.30. These are initial implementation choices pending owner feel/acceptance. The documented defaults are 300 and 0.5, so the distance-based completion threshold changes from about 150 to 54 gesture-delta units relative to defaults (actual prior local overrides unknown). Retain existing gesture bindings, finger count, direction, speed-to-force behavior, workspace layout, direction lock, and other touchpad/multimedia controls. No packages, input driver or system-wide changes. Reference: https://wiki.hypr.land/0.53.0/configuring/variables/#gestures

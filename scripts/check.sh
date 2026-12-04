@@ -53,7 +53,7 @@ else
 fi
 printf '\n=== Hyprland ===\n'
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null && hyprctl monitors >/dev/null 2>&1; then
-    for query in version configerrors monitors 'getoption general:layout' 'getoption input:follow_mouse' 'getoption input:kb_layout' 'getoption input:kb_variant' workspaces; do
+    for query in version configerrors monitors 'getoption general:layout' 'getoption input:follow_mouse' 'getoption input:kb_layout' 'getoption input:kb_variant' 'getoption gestures:workspace_swipe_distance' 'getoption gestures:workspace_swipe_cancel_ratio' workspaces; do
         printf '\n--- %s ---\n' "$query"
         read -r -a args <<< "$query"
         hyprctl "${args[@]}" || printf 'Query failed: %s\n' "$query" >&2

@@ -72,6 +72,9 @@ first="$(cat "$state/latest")"
 cmp "$tmp/original" "$state/backups/$first/hyprland.conf"
 grep -Fqx "source = $overlay" "$main"
 grep -Eq '^[[:space:]]*kb_layout = br$' "$overlay"
+grep -Fxq '    workspace_swipe_distance = 180' "$overlay"
+grep -Fxq '    workspace_swipe_cancel_ratio = 0.30' "$overlay"
+pass 'workspace swipe sensitivity settings deployed'
 cp "$main" "$tmp/managed-main"
 cp "$overlay" "$tmp/managed-overlay"
 for f in "${session_files[@]}"; do

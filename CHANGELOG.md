@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Make workspace touchpad swipes more responsive
+
+- Set native workspace swipe distance to 180 and completion ratio to 0.30; preserve all existing bindings and other input settings.
+- Add diagnostic queries and mocked deployment assertions. Versioned options and source values verified; live gesture acceptance and deployment suite execution pending.
+
+
 ## 2026-12-04 — Enable managed background Hypridle
 
 - Owner reports dimming works alongside idle lock, DPMS and suspend. Enable Hyprland login startup and post-apply launch with duplicate guard and private log.

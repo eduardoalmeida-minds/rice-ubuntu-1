@@ -85,3 +85,7 @@ Run `python3 tests/brightness.py` for fake sysfs and mocked D-Bus tests. Deploym
 ### Background idle lifecycle
 
 Run `bash tests/idle-lifecycle.sh` for isolated ownership, stop/restore, dispatch and offline/disabled tests. Deployment tests assert the autostart rule and dispatch. On the laptop stop the old foreground trial once, apply, verify one daemon and its log, close the terminal and verify the daemon, then verify after next login. Apply again with managed Hypridle running; it should restart once. Rollback to a snapshot before autostart only when ready and verify it stops; apply again. Confirm exact restore, wake authentication, lid, inhibitors and AC no-suspend. Full deployment and real compositor lifecycle tests remain pending.
+
+### Workspace swipe sensitivity
+
+After apply, run scripts/check.sh and verify gestures:workspace_swipe_distance is 180 and gestures:workspace_swipe_cancel_ratio is approximately 0.30 (float representation can vary); no config errors. Test the existing touchpad workspace gesture with short left/right swipes between several workspaces, including a slow deliberate swipe, a quick flick, and a very small swipe that should cancel. Confirm no accidental switching during ordinary scrolling and unchanged workspace order, gesture direction and keyboard shortcuts. Adjust the two source values in 20-input-layout.conf only if requested. Deployment assertions check both generated settings; full deployment and physical gesture tests are pending.
