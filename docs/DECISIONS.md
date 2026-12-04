@@ -49,7 +49,7 @@ Workspace 7 is provisionally reserved for files; 8-10 are miscellaneous. All ten
 | Super+left/right mouse drag | Move/resize |
 | Super+Shift+Escape | Exit Hyprland |
 | Super+Space | Reserved: launcher |
-| Super+L | Reserved: lock screen |
+| Super+L | Lock screen (approved; implementation pending) |
 | Super+Shift+S | Reserved: selection screenshot |
 
 Original Super+C (close) and Super+M (exit) are intentionally retired. Other original bindings not explicitly overridden are preserved.
@@ -58,9 +58,18 @@ Original Super+C (close) and Super+M (exit) are intentionally retired. Other ori
 
 Persistent workspace labels, Files workspace 7, Kitty, Firefox and Nautilus bindings are initial defaults, subject to owner acceptance. No dedicated routing or application theming is implemented. The existing base config remains local and untouched except for the managed source directive.
 
+## Phase 03 — Session security (approved, implementation pending)
+
+- Hyprlock and Hypridle are selected for the initial implementation. Use system password authentication via PAM, no passwordless grace period, and no fingerprint authentication initially.
+- Balanced policy: dim at 120 seconds, lock at 300 seconds, display off at 480 seconds, suspend after 900 seconds on battery only. No automatic inactivity suspension on AC. Respect media/idle inhibitors. Restore brightness/display on activity; lock before sleep and require authentication on wake. Lid closure should lock; inspect existing logind behavior before changing it. No system-wide changes without explicit approval.
+- Super+L manually locks. Do not display notifications, readable open application content, or password characters on the locked screen. Security takes priority over animations; do not postpone locking to animate.
+- Owner wants a split composition: information/widgets and password on one side, artwork on the other. Clock and weather are requested; exact side, typography, colors, artwork, location/provider and additional widgets remain open.
+- Future goal: animated artwork if practical, blur desktop then fade in artwork/widgets when locking, reverse after successful authentication when unlocking. Treat exact staged transitions as a desired capability, not a guarantee in Hyprlock 0.9.2. Investigate Quickshell as a future option only; no migration approved.
+- A static image and supported fades are an acceptable proposed initial technical baseline, pending implementation and testing; do not silently substitute this for the complete animation goal.
+
 ## Deferred decisions
 
-Colors, wallpaper, border/gap styling, opacity, animations, status bar, fonts, icon theme, cursor, terminal, shell, prompt, launcher, notifications, widgets, media, application themes, automatic app placement, lock screen, idle management, boot/login screen.
+Colors, wallpaper, border/gap styling, opacity, animations, status bar, fonts, icon theme, cursor, terminal, shell, prompt, launcher, notifications, widgets, media, application themes, automatic app placement, final lock-screen artwork/theme, weather data source, advanced lock animations, boot/login screen.
 
 See DESIGN.md for inspiration only, COMPONENTS.md for inventory, STATUS.md for current evidence and ROADMAP.md for sequencing.
 

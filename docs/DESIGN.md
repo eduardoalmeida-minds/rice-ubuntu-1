@@ -12,3 +12,34 @@ The owner shared four screenshots as inspiration, not as a final design specific
 Common direction: dark backgrounds with distinct accents, uncluttered workspace, coherent typography, selective transparency/blur, intentional gaps and borders, functional widgets. These are observations, not requirements. Show options and let the owner choose before implementing each component.
 
 Status workspace is intended for a future dashboard; its contents and implementation are still undecided. Favor consistent cross-application styling once the palette is selected. Use readable contrast and avoid unnecessary background GPU load. No assets copied into Git in this phase. Obtain permission/license before adding third-party assets.
+
+## Phase 03 lock-screen design brief
+
+The owner supplied four additional visual references (not licensed assets to redistribute):
+
+| Reference | Design observation |
+|---|---|
+| Mountain landscape with a left frosted sidebar | Clock, date, authentication, weather, and generous space for landscape |
+| Pink anime illustration | Artwork-first composition, minimal password field, coordinated type |
+| Japanese ink illustration | Large illustration, expressive clock typography, negative space |
+| Dark dashboard with right sidebar | Modular information cards, time, weather, and authentication |
+
+Approved direction: a split lock screen with information and authentication on one side and artwork on the other. Time and weather are explicit requested widgets. Proposed initial composition: left sidebar approximately 28–32% of the logical display width, remaining area for the artwork; side and dimensions not final. Date, battery and keyboard-layout labels are optional proposals. No specific font, artwork, palette, weather location, provider, or extra widget has been approved. Keep layout and artwork independent of the eventual global palette.
+
+### Animation target
+
+Lock: progressive blur of desktop, then fade in artwork and widgets. Unlock: after successful authentication, fade out widgets and artwork, then progressively unblur. Animated artwork is desired in the future if practical. These are design goals, not validated capabilities.
+
+### Technical constraints and staged approach
+
+- Hyprlock 0.9.2 supports image backgrounds, blur, shapes, labels and fadeIn/fadeOut. Its screenshot background is static, and native GIF/video and independent staged transitions are not supported. Do not claim an exact implementation of the target animation with that version.
+- Start with native Hyprlock and a static, opaque privacy-preserving composition; supported fades may be tested for manual lock/unlock. Use immediate opaque locking for sleep/automatic paths if needed to avoid revealing desktop content. Never use a normal overlay as a substitute for the Wayland session-lock protocol.
+- Consider Quickshell/QML and its real session-lock protocol + PAM integration later for programmable transitions and multimedia. Verify compatible versions, secure compositor coverage, failure behavior, rendering, and battery cost before approving a replacement. Do not add it now.
+- Weather is nonessential to authentication. Use a user-selected coarse location, explicit provider approval, cached data and a safe unavailable state; no automatic location inference, no network requirement to lock/unlock, no credentials in Git. Do not expose private notifications, Wi-Fi identifiers or media metadata by default.
+- Do not copy reference images into the repository. Obtain permission or licensed/owner-provided artwork before adding assets.
+
+References:
+- https://wiki.hypr.land/0.53.0/Hypr-Ecosystem/hyprlock/
+- https://wiki.hypr.land/0.53.0/Hypr-Ecosystem/hypridle/
+- https://github.com/hyprwm/hyprlock/issues/632
+- https://quickshell.org/docs/v0.3.2/types/Quickshell.Wayland/WlSessionLock/

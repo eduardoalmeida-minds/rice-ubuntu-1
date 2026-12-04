@@ -8,11 +8,11 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Kernel | 7.0.0-44-generic (observed) | Confirmed | Outside project |
 | Desktop fallback | GNOME 50.1 / Mutter | Installed | Do not manage |
 | Login manager | GDM | Retained | Do not manage |
-| Compositor | Hyprland 0.53.3, Ubuntu package 0.53.3+ds-4 | Running; overlay pending acceptance | config/hypr/conf |
+| Compositor | Hyprland 0.53.3, Ubuntu package 0.53.3+ds-4 | Running; overlay applied, manual acceptance pending | config/hypr/conf |
 | Graphics | Intel i915 + NVIDIA RTX 5050 Mobile, 620.73.04 | Drivers working; PRIME on-demand | Outside project |
-| Panel | eDP-1, 1920x1200@165 | 125% target pending | 10-monitors.conf |
-| Input | XKB br default ABNT2, click focus | Pending | 20-input-layout.conf |
-| Workspaces | Hyprland built-in 1-10 + scratchpad | Pending | 30-workspaces.conf |
+| Panel | eDP-1, 1920x1200@165 | 125% observed | 10-monitors.conf |
+| Input | XKB br default ABNT2, click focus | Config values verified; manual tests pending | 20-input-layout.conf |
+| Workspaces | Hyprland built-in 1-10 + scratchpad | Persistence verified; shortcut tests pending | 30-workspaces.conf |
 | Terminal | Kitty | Installed, provisional appearance/choice | Super+T |
 | Browser | Firefox | Provisional; verify installed | Super+B |
 | File manager | Nautilus | Provisional; verify installed | Super+E |
@@ -20,7 +20,10 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Desktop portal | xdg-desktop-portal-hyprland | Installation requested; runtime not tested | Outside current overlay |
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
 | Bar/dock, wallpaper, notifications, launcher | Undecided | Not managed | Future |
-| Lock screen/idle | Undecided | Not implemented | Priority after Phase 02 |
+| Screen locker | Hyprlock (Ubuntu candidate 0.9.2, confirm locally) | Approved, not implemented | Planned hyprlock.conf |
+| Idle manager | Hypridle (Ubuntu candidate 0.1.7, confirm locally) | Approved, not implemented | Planned hypridle.conf |
+| Brightness control | brightnessctl (proposed dependency; confirm locally) | Not implemented | Planned idle dim/restore |
+| Advanced lock UI | Quickshell (research candidate only) | Not selected | Future investigation |
 | Widgets, music, screenshot, clipboard, theme/fonts/icons | Undecided | Not managed | Future |
 
 ## Deployment dependencies

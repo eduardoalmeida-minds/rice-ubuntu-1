@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Phase 03 security and lock-screen design decisions
+
+- Record approved Hyprlock/Hypridle and balanced inactivity policy, split artwork/widgets composition, and future animation goals.
+- Document native Hyprlock constraints and Quickshell as a research candidate, not an approved migration.
+- Record Phase 02 on-device configuration verification while preserving pending manual acceptance.
+- No deployment/config changes or assets; package availability and secure implementation still pending.
+
 ## 2026-12-03 — Project architecture and AI development foundation
 
 - Add agent instructions, architecture, component inventory, status tracker, design notes and troubleshooting.
