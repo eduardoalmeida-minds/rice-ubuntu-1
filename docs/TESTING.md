@@ -26,7 +26,7 @@ hyprctl binds
 - [ ] Layout is dwindle; three Kitty windows tile automatically.
 - [ ] Super+T opens Kitty; Super+Q closes the focused window.
 - [ ] Super+V toggles floating and Super+F toggles fullscreen.
-- [ ] Open Firefox picture-in-picture, focus its floating video window and press Super+Shift+P. Switch between normal workspaces by keyboard and touchpad; it should remain visible on the same monitor. Refocus PiP and press the shortcut again; verify it no longer follows subsequent workspace changes. A tiled or fullscreen window should not be pinned (use Super+V to float first if appropriate). Verify no change to scrolling or middle-click behavior. Three-finger media tap remains pending an approved solution.
+- [ ] Open Firefox picture-in-picture, focus its floating video window and press Super+Shift+P. Switch between normal workspaces by keyboard and touchpad; it should remain visible on the same monitor. Refocus PiP and press the shortcut again; verify it no longer follows subsequent workspace changes. A tiled or fullscreen window should not be pinned (use Super+V to float first if appropriate). Verify no change to scrolling or middle-click behavior. The owner rejected global middle-click remapping; three-finger media tap is deferred unless an independent implementation is approved.
 - [ ] Hover over another window without clicking: keyboard focus stays on current window. Click the other window: focus changes.
 - [ ] Super+arrows changes focus; Super+Shift+arrows moves the focused window.
 - [ ] Super+1 through Super+0 visit workspaces 1-10; named labels are visible in hyprctl workspaces (existing workspace names may need a new session).

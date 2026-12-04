@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — Preserve normal middle-click
+
+- Record the owner's explicit rejection of a global middle-click remap. Defer the three-finger media tap and resume visual identity planning; documentation only, no runtime changes.
+
+
 ## 2026-12-04 — Add workspace pin toggle for PiP
 
 - Add Super+Shift+P to toggle native pinning of the focused floating window; preserve other input behavior.
