@@ -9,7 +9,7 @@ Phases use the following numbering from the architecture milestone onward. The o
 | 02 | Window behavior | Approved behavior and pt-BR keyboard accepted on device |
 | 03 | Session security | Locker/idle tested before unattended use |
 | 04 | Visual identity | Complete: owner-approved adaptive wallpaper-derived maximum-four-color palette, adaptive light/dark and consistent modern minimalist design specification |
-| 05 | Wallpaper and independent palettes | Manual graphical static picker, independent lock artwork and palette, shared desktop image, smooth crossfade and automatic adaptive palette regeneration per context implemented with verified official packages; initial desktop/lock integration tested |
+| 05 | Wallpaper and independent palettes | Manual graphical static picker, independent lock artwork and palette, shared desktop image, native switching and automatic adaptive palette regeneration per context implemented with verified official packages (smooth crossfade deferred until native support becomes available in an appropriate official package); initial desktop/lock integration tested |
 | 06 | Window appearance | Gaps, borders, rounding, blur, shadow chosen |
 | 07 | Animations | Window/workspace transitions chosen |
 | 08 | Status bar | Technology, layout, modules chosen |

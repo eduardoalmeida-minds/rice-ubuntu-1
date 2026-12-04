@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Select official wallpaper tools and defer crossfade
+
+- Owner authorizes crossfade deferral until suitable native support is available in official Ubuntu packages. Select Hyprpaper 0.8.3-1 and Rofi 2.0.0-0.2 with instant switching for now.
+- Preserve independent palette requirements and future smooth transition goal; no unofficial repositories or animation workarounds. Documentation only.
+
+
 ## 2026-12-04 — Verify wallpaper package candidates
 
 - Record owner-confirmed official Hyprpaper and Rofi APT candidates and unavailable SWWW/AWWW. Native crossfade remains a blocker for Hyprpaper; recommended deferral awaits owner approval. Documentation only.

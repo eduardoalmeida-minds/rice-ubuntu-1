@@ -19,7 +19,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Shell | Bash 5.3.9 (observed) | Current, not final choice | Not managed |
 | Desktop portal | xdg-desktop-portal-hyprland | Installation requested; runtime not tested | Outside current overlay |
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
-| Wallpaper backend / graphical picker | Hyprpaper 0.8.3-1 + Rofi 2.0.0-0.2 (recommended, not yet approved) | Owner confirmed official APT candidates, not installed; native crossfade unavailable in Hyprpaper; swww/awww not found | ~/Pictures/Wallpapers; separate desktop and lock selections |
+| Wallpaper backend / graphical picker | Hyprpaper 0.8.3-1 + Rofi 2.0.0-0.2 (selected) | Official APT candidates confirmed; installation not confirmed; instant switching accepted for now, native crossfade deferred; swww/awww not found | ~/Pictures/Wallpapers; separate desktop and lock selections |
 | Bar/dock, notifications, launcher | Undecided | Not managed | Future |
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Four idle actions reported working; background startup pending device acceptance | hypridle.conf; session helper idle-start; private runtime log |
