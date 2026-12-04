@@ -33,6 +33,8 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Git for fetching; gh optional for private-repository authentication (SSH also works).
 - Bash, coreutils (cp, mv, mktemp, date, sha256sum, etc.), grep, flock (util-linux), hyprctl.
 - Kitty for terminal binding. Firefox/Nautilus bindings require those executables.
-- Python 3 and python3-pil from the official Ubuntu repositories generate the wallpaper during apply and render the local media card at lock time. No npm, Docker, or custom UI framework.
+- Python 3 and python3-pil from the official Ubuntu repositories generate the wallpaper during apply and render local media and battery widgets at lock time. No npm, Docker, or custom UI framework.
 - Version-match references: https://wiki.hypr.land/0.53.0/configuring/variables/, https://wiki.hypr.land/0.53.0/configuring/workspace-rules/, https://wiki.hypr.land/0.53.0/configuring/binds/, https://wiki.hypr.land/0.53.0/configuring/dwindle-layout/.
 - XKB: the installed symbols file (normally /usr/share/X11/xkb/symbols/br) defines the default Brazilian ABNT2 symbols. See https://xkeyboard-config.freedesktop.org/doc/symbols/.
+
+- The battery indicator uses the existing Python/Pillow widget renderer and Linux sysfs; no additional dependencies or icon fonts.

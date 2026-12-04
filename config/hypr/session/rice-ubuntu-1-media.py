@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # rice-ubuntu-1: managed session file
-"""Local MPRIS media card for Hyprlock; no network or shell evaluation."""
+"""Local media and battery widgets for Hyprlock; no network or shell evaluation."""
 import io
 import json
 import os
@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 SIZE = 376
+BATTERY_SIZE = 256
 SCALE = 2
 ACTIVE = {"Playing", "Paused"}
 ACTIONS = {"previous", "play-pause", "next"}
@@ -137,6 +138,59 @@ def render(data):
     return image
 
 
+def read_battery(root=Path("/sys/class/power_supply")):
+    for supply in sorted(root.glob("*")):
+        try:
+            if (supply / "type").read_text().strip() != "Battery":
+                continue
+            percent = int((supply / "capacity").read_text().strip())
+            if not 0 <= percent <= 100:
+                continue
+            try:
+                status = (supply / "status").read_text().strip()
+            except OSError:
+                status = "Unknown"
+            return percent, status
+        except (OSError, ValueError):
+            continue
+    return None, "Unknown"
+
+
+def render_battery(percent, status):
+    # Square transparent canvas, matching Hyprlock's image sizing convention.
+    image = Image.new("RGBA", (BATTERY_SIZE * SCALE, BATTERY_SIZE * SCALE))
+    draw = ImageDraw.Draw(image)
+    face = font(16)
+    text = "Battery unavailable" if percent is None else f"Battery {percent}%"
+    if percent is not None and status in ("Charging", "Full"):
+        text += f" · {status}"
+    ink = (237, 241, 248, 255)
+    if percent is None:
+        color = (160, 174, 194, 255)
+    elif status in ("Charging", "Full"):
+        color = (132, 219, 170, 255)
+    elif percent <= 10:
+        color = (244, 117, 117, 255)
+    elif percent <= 20:
+        color = (248, 210, 112, 255)
+    else:
+        color = (172, 219, 246, 255)
+    icon_width, gap = 32 * SCALE, 9 * SCALE
+    text_width = draw.textlength(text, font=face)
+    x = round((image.width - icon_width - gap - text_width) / 2)
+    y = image.height // 2
+    draw.rounded_rectangle((x, y - 8 * SCALE, x + 28 * SCALE, y + 8 * SCALE),
+                           radius=3 * SCALE, outline=ink, width=2 * SCALE)
+    draw.rounded_rectangle((x + 29 * SCALE, y - 3 * SCALE, x + 32 * SCALE, y + 3 * SCALE),
+                           radius=SCALE, fill=ink)
+    if percent:
+        fill = max(1, round(22 * SCALE * percent / 100))
+        draw.rounded_rectangle((x + 3 * SCALE, y - 5 * SCALE, x + 3 * SCALE + fill - 1, y + 5 * SCALE),
+                               radius=min(2 * SCALE, fill // 2), fill=color)
+    draw.text((x + icon_width + gap, y), text, font=face, fill=ink, anchor="lm")
+    return image
+
+
 def save_atomic(path, data):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         temporary = Path(tmp.name)
@@ -168,10 +222,23 @@ def main():
     if command == "blank":
         Path(sys.argv[2]).write_bytes(png(render(None)))
         return
+    if command == "battery-blank":
+        Path(sys.argv[2]).write_bytes(png(Image.new("RGBA", (BATTERY_SIZE * SCALE, BATTERY_SIZE * SCALE))))
+        return
     root = os.environ.get("RICE_LOCK_MEDIA_DIR")
     if not root or not Path(root).is_dir():
         return
     directory = Path(root)
+    if command == "battery-render":
+        percent, status = read_battery()
+        target = directory / "battery.png"
+        key = json.dumps([percent, status]).encode()
+        state_path = directory / "battery-state.json"
+        if not target.is_file() or not state_path.is_file() or state_path.read_bytes() != key:
+            save_atomic(target, png(render_battery(percent, status)))
+            save_atomic(state_path, key)
+        print(target)
+        return
     current = state(directory)
     if command == "render":
         data = select_player(current.get("player", ""))

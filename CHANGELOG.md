@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Polish accepted lock-screen layout
+
+- Correct media-button coordinates for the native 1920x1200 viewport; keep the existing card and player behavior.
+- Add proportional battery icon with charge-dependent colors and cached local widget rendering, using existing packages.
+- Reduce localized Gaussian blur from 32 to 24 native pixels and manual fade timings to 900/700ms.
+- Record owner-confirmed fade, visible media card, and all ten workspace labels; battery/media and background fixture tests passed, updated deployment suite and live rendering still require verification.
+
+
 ## 2026-12-03 — Refine lock widgets and media playback
 
 - Move weather between date and avatar, retain existing wallpaper and inset glass layout.

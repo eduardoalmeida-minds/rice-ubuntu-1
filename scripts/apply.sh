@@ -64,6 +64,18 @@ if [[ -e "$media_blank" || -L "$media_blank" ]]; then
 else
     mv -- "$stage/media-blank.png" "$media_blank"
 fi
+# Separate initial texture for the battery widget; both profiles share it.
+python3 "$repo_dir/config/hypr/session/rice-ubuntu-1-media.py" battery-blank "$stage/battery-blank.png"
+battery_digest="$(sha256sum "$stage/battery-blank.png")"
+battery_digest="${battery_digest%% *}"
+[[ "$battery_digest" =~ ^[a-f0-9]{64}$ ]] || die 'Invalid battery blank image digest.'
+battery_blank="$assets/battery-blank-$battery_digest.png"
+if [[ -e "$battery_blank" || -L "$battery_blank" ]]; then
+    [[ -f "$battery_blank" && ! -L "$battery_blank" ]] || die "Invalid battery blank asset: $battery_blank"
+    cmp -s -- "$stage/battery-blank.png" "$battery_blank" || die 'Cached battery blank image does not match its digest.'
+else
+    mv -- "$stage/battery-blank.png" "$battery_blank"
+fi
 # Old snapshots retain their immutable asset paths. No wallpaper or screenshot enters Git.
 profile_widget=""
 if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then
@@ -85,6 +97,7 @@ for name in "${extra_files[@]}"; do
     esac
     content="${content//@LOCK_BACKGROUND@/$background}"
     content="${content//@MEDIA_BLANK@/$media_blank}"
+    content="${content//@BATTERY_BLANK@/$battery_blank}"
     content="${content//@CONFIG_DIR@/$config_dir}"
     content="${content//@PROFILE_WIDGET@/$profile_widget}"
     if [[ "$content" =~ @[A-Z_]+@ ]]; then die "Unresolved template token in $name"; fi

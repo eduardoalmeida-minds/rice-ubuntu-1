@@ -1,17 +1,18 @@
 # Current status — 2026-12-03
 
-Phase 03 widget refinement: owner likes the revised layout; weather/media/shortcut improvements committed, acceptance pending.
+Phase 03 polish: owner confirms native fade and likes the media card; alignment, battery icon and lighter blur/shorter fades implemented, acceptance pending.
 
 | Item | State | Evidence / next action |
 |---|---|---|
 | 00 Project architecture | Implemented | Agent rules and docs in repository |
 | 01 Ubuntu/Hyprland foundation | Accepted | Hyprland 0.53.3, 1920x1200@165, DRM, explicit sync supported |
-| 02 Window behavior | Configuration verified; manual acceptance pending | 7f15bc2 check.sh: scale 1.25, dwindle, follow_mouse=0, br, 10 persistent workspaces; workspace 1 label was still numeric |
-| 03 Manual locking | Owner reported working before redesign | Previous visual trial manually launched: resources 7ms, session lock and PAM authentication logged; keyboard shortcut did not work and owner rejected appearance |
-| 03 Revised lock design | Implemented; acceptance pending | Owner approved general widget layout; requested weather reposition and media card that persists while paused. Both animation modes look alike and Shift shortcut still fails on laptop. Physical L binding and longer native fade are attempted fixes; not verified. |
+| 02 Window behavior | Configuration verified; manual acceptance pending | 996bb32 check.sh: scale 1.25, dwindle, follow_mouse=0, br, all 10 persistent workspace names correct including Status; configerrors empty |
+| 03 Manual locking | Owner reports working; native fade confirmed | Owner's 996bb32 report confirms fade works; diagnostics show Starting fade in and onLockLocked called. Alternate quick-lock shortcut has no new acceptance result |
+| 03 Revised lock design | Implemented; acceptance pending | Owner's photo confirms wallpaper, inset module and weather above avatar. Requested less blur and shorter fades; 24px blur and 900/700ms fade now implemented, device retest pending |
 | 03 Idle policy | Configured; untested | Foreground only; no autostart; balanced dim/lock/DPMS/battery suspend |
 | Weather | Placeholder, moved above profile | Provider and location undecided |
-| Media | New rounded player card | Owner confirmed prior controls work with Firefox but disappeared on pause. Mock-tested Playing/Paused/Stopped, toggle, card and no remote art; real rendering pending |
+| Battery | Dynamic icon implemented | Proportional fill, status colors and centered text, mock-tested; live appearance pending |
+| Media | New rounded player card | Owner reports improved card; photo shows cover art and right-shifted buttons. Positions corrected for native viewport, playback behavior preserved; test on device |
 | 04+ Visual identity | Pending | See DESIGN.md and ROADMAP.md |
 
 ## Evidence and remaining checks
@@ -20,9 +21,9 @@ The owner explicitly rejected third-party repositories/source-build workarounds 
 
 ## Next actions
 
-1. Pull/apply, test weather placement and media card while playing, paused, resumed and stopped in Firefox. Compare normal and immediate lock, collect per-mode logs using check.sh. The physical-code shortcut change is unverified; native fades may still be visually indistinguishable. No exact sequential blur implemented.
-2. Finish Phase 02 manual checks.
+1. Pull/apply and test the aligned media buttons, battery indicator while charging/discharging, lighter blur and shorter manual fades. Confirm play/pause/resume and next/previous where Firefox supports them. Check quick-lock separately; no new success reported. No exact sequential blur implemented.
+2. Finish Phase 02 manual checks; all 10 workspace names and core config values now confirmed.
 3. Test idle policy in foreground only after manual and fallback lock acceptance. Do not leave the unvalidated session unattended.
 4. Choose weather source/location and global visual identity later.
 
-The media helper was tested with fake MPRIS metadata and synthetic rendering; actual Firefox MPRIS, image reload, clickable overlays, artwork availability, and fade timing require device testing. No new package dependencies. Deployment tests were extended, not yet rerun against the full updated tree.
+The media and battery Python tests passed locally (fake MPRIS, temporary sysfs fixture, percentage/color rendering, cached state updates). The background renderer fixture passed with blur radius 24. Button offsets were calculated against the 1920px framebuffer and checked numerically, but actual Hyprlock rendering and clicks need laptop acceptance. The expanded deployment assertions are committed; the full updated suite has not been rerun. No new package dependencies or authentication/idle changes.

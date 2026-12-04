@@ -53,6 +53,35 @@ with tempfile.TemporaryDirectory() as tmp:
             m.main()
         return out.getvalue().strip()
 
+    # Battery uses the same private per-lock directory, with independent state.
+    supply = Path(tmp) / "power_supply" / "BAT0"
+    supply.mkdir(parents=True)
+    (supply / "type").write_text("Battery\n")
+    (supply / "capacity").write_text("45\n")
+    (supply / "status").write_text("Discharging\n")
+    assert m.read_battery(supply.parent) == (45, "Discharging")
+    (supply / "capacity").write_text("101\n")
+    assert m.read_battery(supply.parent) == (None, "Unknown")
+    assert m.read_battery(Path(tmp) / "missing") == (None, "Unknown")
+    assert m.render_battery(0, "Discharging").size == (512, 512)
+    regular_fill = (172, 219, 246, 255)
+    def fill_pixels(percent):
+        return sum(pixel == regular_fill for pixel in m.render_battery(percent, "Discharging").getdata())
+    assert 0 < fill_pixels(30) < fill_pixels(65) < fill_pixels(100)
+    assert (244, 117, 117, 255) in set(m.render_battery(5, "Discharging").getdata())
+    assert (248, 210, 112, 255) in set(m.render_battery(15, "Discharging").getdata())
+    assert (132, 219, 170, 255) in set(m.render_battery(50, "Charging").getdata())
+    m.read_battery = lambda: (45, "Discharging")
+    battery_path = Path(tmp) / "battery.png"
+    assert invoke("battery-render") == str(battery_path)
+    initial = battery_path.read_bytes()
+    mtime = battery_path.stat().st_mtime_ns
+    invoke("battery-render")
+    assert battery_path.stat().st_mtime_ns == mtime
+    m.read_battery = lambda: (75, "Charging")
+    invoke("battery-render")
+    assert battery_path.read_bytes() != initial
+
     assert invoke("render") == str(Path(tmp) / "card.png")
     assert invoke("toggle-label") == "▶"
     invoke("play-pause")
@@ -66,4 +95,4 @@ with tempfile.TemporaryDirectory() as tmp:
     with Image.open(Path(tmp) / "card.png") as im:
         assert im.getbbox() is None
 
-print("PASS: playing/paused/stopped, correct controls, transparent no-media, local/remote artwork, card rendering")
+print("PASS: playing/paused/stopped, correct controls, transparent no-media, local/remote artwork, card rendering, battery state and level rendering")

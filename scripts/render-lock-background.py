@@ -32,7 +32,7 @@ def render(source: Path) -> Image.Image:
     box = (2 * x, 2 * y, 2 * (x + w) - 1, 2 * (y + h) - 1)
     ImageDraw.Draw(mask_hi).rounded_rectangle(box, radius=radius * 2, fill=255)
     mask = mask_hi.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-    blurred = wallpaper.filter(ImageFilter.GaussianBlur(32))
+    blurred = wallpaper.filter(ImageFilter.GaussianBlur(24))
     glass = Image.blend(blurred, Image.new("RGB", wallpaper.size, TINT), 0.46)
     result = Image.composite(glass, wallpaper, mask)
     edge_hi = Image.new("L", mask_hi.size, 0)

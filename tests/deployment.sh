@@ -91,10 +91,18 @@ grep -Fxq '    immediate_render = false' "$visual"
 grep -Fxq '    immediate_render = true' "$quick"
 grep -Fxq '    enabled = true' "$visual"
 grep -Fxq '    enabled = false' "$quick"
-grep -Fxq '    animation = fadeIn, 1, 12, linear' "$visual"
-grep -Fxq '    animation = fadeOut, 1, 10, linear' "$visual"
+grep -Fxq '    animation = fadeIn, 1, 9, linear' "$visual"
+grep -Fxq '    animation = fadeOut, 1, 7, linear' "$visual"
 grep -Fq 'reload_cmd = python3 ' "$visual"
 [[ "$(find "$state/assets" -maxdepth 1 -type f -name 'media-blank-*.png' | wc -l)" == 1 ]]
+[[ "$(find "$state/assets" -maxdepth 1 -type f -name 'battery-blank-*.png' | wc -l)" == 1 ]]
+battery_asset="$(find "$state/assets" -maxdepth 1 -type f -name 'battery-blank-*.png')"
+grep -Fxq "    path = $battery_asset" "$visual"
+grep -Fxq "    path = $battery_asset" "$quick"
+grep -Fq 'rice-ubuntu-1-media.py battery-render' "$visual"
+for x in -26.53 -24.50 -22.47; do
+    grep -Fxq "    position = $x%, -30.5%" "$visual"
+done
 for f in "${session_files[@]}"; do
     if grep -Eq '@[A-Z_]+@' "$XDG_CONFIG_HOME/hypr/$f"; then echo "Unresolved token: $f" >&2; exit 1; fi
 done
