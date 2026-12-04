@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — Verify wallpaper package candidates
+
+- Record owner-confirmed official Hyprpaper and Rofi APT candidates and unavailable SWWW/AWWW. Native crossfade remains a blocker for Hyprpaper; recommended deferral awaits owner approval. Documentation only.
+
+
 ## 2026-12-04 — Separate desktop and lock-screen palettes
 
 - Owner corrects the previous shared palette decision: independently selected desktop and lock images each generate their own adaptive palette, with a maximum of four colors per palette.
