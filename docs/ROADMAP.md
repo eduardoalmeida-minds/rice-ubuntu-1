@@ -8,7 +8,7 @@ Phases use the following numbering from the architecture milestone onward. The o
 | 01 | Desktop foundation | Hyprland runs, GNOME fallback preserved |
 | 02 | Window behavior | Approved behavior and pt-BR keyboard accepted on device |
 | 03 | Session security | Locker/idle tested before unattended use |
-| 04 | Visual identity | Owner-approved wallpaper-derived maximum-four-color palette and consistent modern frosted-glass direction |
+| 04 | Visual identity | Complete: owner-approved adaptive wallpaper-derived maximum-four-color palette, adaptive light/dark and consistent modern minimalist design specification |
 | 05 | Wallpaper and shared palette | Authoritative wallpaper source, service and palette generation/validation selected; shared theme lifecycle implemented and initial desktop/lock integration tested |
 | 06 | Window appearance | Gaps, borders, rounding, blur, shadow chosen |
 | 07 | Animations | Window/workspace transitions chosen |

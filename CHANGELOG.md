@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Complete Phase 04 design decisions
+
+- Owner approves adaptive extraction (option B), including brightness/saturation adjustments for contrast, adaptive light/dark appearance, four shared palette roles and all proposed minimalist styling defaults.
+- Record final design requirements in agent instructions and documentation; proceed to Phase 05 wallpaper/palette planning. No runtime changes or new dependencies.
+
+
 ## 2026-12-04 — Preserve normal middle-click
 
 - Record the owner's explicit rejection of a global middle-click remap. Defer the three-finger media tap and resume visual identity planning; documentation only, no runtime changes.

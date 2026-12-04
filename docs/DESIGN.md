@@ -76,6 +76,15 @@ Move the avatar center from +6.5% to +2.5% of the screen height, downward by 4 p
 
 The four-color cap concerns distinct configured base RGB swatches, not individual pixels in the wallpaper, profile photo, album artwork or arbitrary application content. Alpha, blur, antialiasing and compositing may naturally produce other displayed pixel values, without introducing additional configured swatches. Where controllable, monochrome icons and status indicators use palette colors. Ensure state remains understandable through text, icon shapes and fill levels even when colors are shared. Do not compromise lock coverage or authentication to achieve visual transparency.
 
-A proposed role mapping (implementation proposal, not a fixed palette) is one surface color, one foreground color, one primary accent, and one secondary accent/border color. Roles may alias a color, so fewer than four colors are permitted. Extract or derive the actual values from the active wallpaper and validate readability, especially on translucent surfaces. Exact extraction method, contrast handling, adaptive light/dark mode and whether tonal adjustments of extracted colors are permitted remain open implementation details. A wallpaper that cannot produce a usable palette must not silently introduce unrelated fallback colors; the failure/recovery policy must be defined before implementation.
+The approved role mapping is one dominant surface color, one contrasting foreground color, one primary accent, and one secondary accent/border color. Roles may alias a color, so fewer than four colors are permitted. Option B is approved: extract dominant colors from the active wallpaper, adapt brightness and saturation for contrast, and choose light/dark mode adaptively. Validate readability, especially on translucent surfaces. The concrete extraction algorithm, contrast thresholds and failure handling remain implementation decisions. A wallpaper that cannot produce a usable palette must not silently introduce unrelated fallback colors; the failure/recovery policy must be defined before implementation.
 
 Use a single shared palette artifact for all future components. Changing wallpaper must regenerate and propagate its palette, including the lock screen, without manually editing each component. Current native lock geometry and authentication remain intact; its old fixed colors are provisional and must be migrated, including the frosted panel, labels, inputs, media card and battery indicator. Wallpaper selection and palette implementation are the next milestone; no new runtime colors or dependencies are introduced by this decision.
+
+### Final approved styling defaults
+
+- Moderate transparency with readability prioritized; soft consistent background blur and restrained frosted surfaces.
+- Subtle thin borders, subtle shadows, rounded corners and balanced uncluttered spacing.
+- Minimalist monochromatic theme icons; gradients may only interpolate the shared palette colors.
+- Smooth deceleration without exaggerated bounce. Exact animation curves, durations, geometry and opacity values are decided/tested in their respective phases.
+
+These defaults and adaptive extraction are owner-approved. Phase 04 design decisions are complete. Phase 05 establishes wallpaper selection and the shared runtime palette; no implementation is claimed here.

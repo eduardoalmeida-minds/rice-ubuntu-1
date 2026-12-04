@@ -43,4 +43,4 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 
 - Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.
 
-- Shared dynamic palette: owner-approved architecture requirement (maximum four wallpaper-derived colors), not yet implemented. Desktop wallpaper service, extraction/validation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the same shared palette.
+- Shared dynamic palette: approved adaptive dominant-color extraction with brightness/saturation adjustments, adaptive light/dark and at most four colors in four shared roles; not yet implemented. Desktop wallpaper service, concrete extraction/validation implementation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the same shared palette.
