@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Separate desktop and lock-screen palettes
+
+- Owner corrects the previous shared palette decision: independently selected desktop and lock images each generate their own adaptive palette, with a maximum of four colors per palette.
+- Update agent rules, architecture, design, roadmap and acceptance criteria; preserve other wallpaper preferences. Documentation only; no runtime changes.
+
+
 ## 2026-12-04 — Record Phase 05 wallpaper choices
 
 - Owner selects manual graphical static wallpaper selection from ~/Pictures/Wallpapers, independent lock artwork, shared desktop wallpaper across monitors, smooth crossfade and automatic shared palette regeneration.
