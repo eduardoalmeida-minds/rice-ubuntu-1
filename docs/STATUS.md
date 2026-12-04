@@ -13,7 +13,8 @@ Phase 03: owner reports all four idle actions working after the logind dimming f
 | Weather | Owner reports it appears to work; label refinement pending retest | Miami, Florida; Open-Meteo, cached temperature/icon/conditions; city-only label requested and implemented |
 | Battery | Dynamic icon implemented | Proportional fill, status colors and centered text, mock-tested; live appearance pending |
 | Media | New rounded player card | Owner reports improved card; photo shows cover art and right-shifted buttons. Positions corrected for native viewport, playback behavior preserved; test on device |
-| 04+ Visual identity | Pending | See DESIGN.md and ROADMAP.md |
+| 04 Visual identity | Owner decisions recorded | Dynamic wallpaper-derived palette, maximum four colors, desktop and lock screen consistent; modern minimalist frosted glass. No runtime theming yet |
+| 05+ Wallpaper and component theming | Pending | Establish wallpaper lifecycle and shared palette, then migrate lock screen and future components |
 
 ## Evidence and remaining checks
 
@@ -24,7 +25,7 @@ The owner explicitly rejected third-party repositories/source-build workarounds 
 1. Pull/apply and test the aligned media buttons, battery indicator while charging/discharging, lighter blur and shorter manual fades. Confirm play/pause/resume and next/previous where Firefox supports them. Check quick-lock separately; no new success reported. No exact sequential blur implemented.
 2. Finish Phase 02 manual checks; all 10 workspace names and core config values now confirmed.
 3. Stop the old foreground Hypridle with Ctrl+C once, pull/apply, verify one background Hypridle and the log. Test after closing the terminal and after next login; confirm exact restore, wake authentication, lid, inhibitors and AC no-suspend before unattended use.
-4. Verify the city-only weather label after apply; owner reports initial weather works. Offline/stale/worker lifecycle checks remain pending. Then choose global visual identity.
+4. Verify the city-only weather label after apply; owner reports initial weather works. Offline/stale/worker lifecycle checks remain pending. Global visual identity has now been selected; next choose the wallpaper lifecycle and palette generation implementation.
 
 The media and battery Python tests passed locally (fake MPRIS, temporary sysfs fixture, percentage/color rendering, cached state updates). The background renderer fixture passed with blur radius 24. Button offsets were calculated against the 1920px framebuffer and checked numerically, but actual Hyprlock rendering and clicks need laptop acceptance. The expanded deployment assertions are committed; the full updated suite has not been rerun. No new package dependencies or authentication/idle changes.
 
@@ -39,3 +40,5 @@ Idle evidence: owner log shows immediate profile, successful Wayland session loc
 Owner subsequently confirmed dimming works. Background startup is implemented; stop the foreground trial once before first apply. Isolated lifecycle tests passed with fake process identity, discovery, signals, brightness restore and dispatch (disabled/offline and failures included). Full deployment suite, real wrapper/Wayland lifecycle and next login are not yet verified on the laptop.
 
 Workspace gesture refinement before Phase 04: owner superseded the initial 180/0.30 tuning with exactly 1000/0.0. Existing bindings, direction and ordinary scrolling remain unchanged. Static checks verify both requested source values and matching deployment assertions. Live gesture behavior and the full deployment suite remain unverified; confirm smooth tracking and easy completion without unintended switching.
+
+Phase 04 decision milestone: owner explicitly approved one wallpaper-derived palette of at most four colors, including the lock screen, with modern minimalist frosted glass, transparency, blur, subtle borders, rounding and smooth animations. The design/architecture contract is recorded. No palette generator, wallpaper manager or theme adapter is implemented yet; existing lock colors remain provisional. Next decide wallpaper lifecycle and extraction/contrast behavior, then implement and test shared palette propagation. Earlier session-security and gesture acceptance checks remain pending as documented.

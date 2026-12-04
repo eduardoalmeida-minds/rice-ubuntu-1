@@ -17,6 +17,7 @@ Read this file before making changes. This repository is the single source of tr
 - No direct edits to generated config; modify the tracked modules. Do not add application directories, frameworks, generators or dependencies without a concrete need.
 - Preserve the pull/apply and rollback workflow. New managed files require explicit ownership, destination, backup, failure recovery and tests. Never use broad destructive sync commands.
 - Weather locations are always explicitly chosen by the owner. Never detect or infer them; change the tracked manual city and coordinates together only on request. Keep weather network access separate from locking/authentication.
+- All project-controlled desktop and lock-screen theming must share one palette of at most four distinct base RGB colors, derived from the current wallpaper. Do not add independent component palettes, fixed accent/neutral/status colors, or additional gradient stops outside the palette. Reuse palette colors with opacity and blur; wallpaper, photos, media artwork and application content are not palette swatches. Modern minimalism, frosted glass, transparency, blur, subtle borders, rounded corners and smooth animations are the owner-approved direction. Implement this progressively; do not claim existing components already comply. Consult DESIGN.md and DECISIONS.md before styling any component.
 - No unattended device use until an actual locker and idle behavior have been configured and tested.
 
 ## Documentation contracts

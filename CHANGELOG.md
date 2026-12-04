@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Record Phase 04 visual identity
+
+- Owner approves a shared wallpaper-derived palette of at most four colors, including the lock screen, and consistent modern minimalist frosted glass, transparency, blur, subtle borders, rounded corners and smooth animations.
+- Record the design rules, future shared theme contract and acceptance criteria; move wallpaper/palette implementation to Phase 05. Documentation only; no runtime settings changed.
+
+
 ## 2026-12-04 — Apply owner-selected workspace swipe values
 
 - Supersede initial gesture tuning with distance 1000 and cancellation ratio 0.0 exactly, leaving ordinary touchpad scrolling and other input settings unchanged.

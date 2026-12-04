@@ -1,6 +1,6 @@
 # Visual direction
 
-The owner shared four screenshots as inspiration, not as a final design specification. No theme, palette, wallpaper, font, or bar implementation is approved yet. These notes preserve the intent without redistributing third-party images.
+The owner shared four screenshots as inspiration, not as a final design specification. Phase 04 now establishes the approved visual identity below; individual wallpaper service, fonts and bar implementation remain undecided. These notes preserve the intent without redistributing third-party images.
 
 | Reference | Observed inspiration |
 |---|---|
@@ -9,7 +9,7 @@ The owner shared four screenshots as inspiration, not as a final design specific
 | overall_cool.webp | Dark anime-inspired wallpaper, blur, music player, audio visualization and desktop widgets |
 | nice_bar.webp | Minimal bar, monochrome wallpaper, transparent terminals and restrained typography |
 
-Common direction: dark backgrounds with distinct accents, uncluttered workspace, coherent typography, selective transparency/blur, intentional gaps and borders, functional widgets. These are observations, not requirements. Show options and let the owner choose before implementing each component.
+Common reference observations: dark backgrounds with distinct accents, uncluttered workspace, coherent typography, selective transparency/blur, intentional gaps and borders, functional widgets. The approved Phase 04 direction below supersedes any unapproved color preference in these observations. Show options and let the owner choose before implementing each component.
 
 Status workspace is intended for a future dashboard; its contents and implementation are still undecided. Favor consistent cross-application styling once the palette is selected. Use readable contrast and avoid unnecessary background GPU load. No assets copied into Git in this phase. Obtain permission/license before adding third-party assets.
 
@@ -69,3 +69,13 @@ Keep the current weather row at +16% (between date and profile). Display a short
 ### Avatar spacing refinement
 
 Move the avatar center from +6.5% to +2.5% of the screen height, downward by 4 percentage points (48 native pixels on eDP-1). The username stays at -5%, and the weather and city stay at +16% and +13%. Center-to-center avatar/username distance is now 7.5% versus 10.5% to the city line and 13.5% to the weather row. Keep the optional local photo, fallback silhouette and circular frame aligned at the same coordinates in both lock profiles. All other layout and visual settings remain unchanged.
+
+## Phase 04 — Approved visual identity
+
+**Modern minimalism.** The wallpaper is the sole source of the shared palette. All project-controlled desktop components and the lock screen consume the same maximum-four-color palette. Do not use a separate lock palette, fixed black/white neutrals, default multicolor status indicators or arbitrary extra accent shades as theme colors. Prefer restrained surfaces, frosted glass with selective transparency and blur, subtle borders, rounded corners and smooth animations. Consistency matters more than individual components having distinctive colors.
+
+The four-color cap concerns distinct configured base RGB swatches, not individual pixels in the wallpaper, profile photo, album artwork or arbitrary application content. Alpha, blur, antialiasing and compositing may naturally produce other displayed pixel values, without introducing additional configured swatches. Where controllable, monochrome icons and status indicators use palette colors. Ensure state remains understandable through text, icon shapes and fill levels even when colors are shared. Do not compromise lock coverage or authentication to achieve visual transparency.
+
+A proposed role mapping (implementation proposal, not a fixed palette) is one surface color, one foreground color, one primary accent, and one secondary accent/border color. Roles may alias a color, so fewer than four colors are permitted. Extract or derive the actual values from the active wallpaper and validate readability, especially on translucent surfaces. Exact extraction method, contrast handling, adaptive light/dark mode and whether tonal adjustments of extracted colors are permitted remain open implementation details. A wallpaper that cannot produce a usable palette must not silently introduce unrelated fallback colors; the failure/recovery policy must be defined before implementation.
+
+Use a single shared palette artifact for all future components. Changing wallpaper must regenerate and propagate its palette, including the lock screen, without manually editing each component. Current native lock geometry and authentication remain intact; its old fixed colors are provisional and must be migrated, including the frosted panel, labels, inputs, media card and battery indicator. Wallpaper selection and palette implementation are the next milestone; no new runtime colors or dependencies are introduced by this decision.

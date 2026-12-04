@@ -81,3 +81,7 @@ The lock screen now includes a local player card which stays present when playba
 Miami, Florida is the manually configured city. The separate Hyprland worker refreshes Open-Meteo data; the lock screen reads the local cache only. No automatic location detection or extra package. Change city and coordinates together in the tracked location TOML, then apply. See [weather integration](docs/WEATHER.md) for controls, attribution and offline behavior.
 
 Idle dimming uses the existing systemd-logind SetBrightness API on the confirmed intel_backlight device. No sudo, permissions or driver changes. See SESSION_SECURITY.md for the quick dim/restore test and background startup and recovery.
+
+## Visual identity (Phase 04)
+
+Owner-approved: one wallpaper-derived palette of at most four colors for all project-controlled desktop components, including the lock screen. Modern minimalism, frosted glass, transparency, blur, subtle borders, rounded corners and smooth animations. The shared palette generation and propagation are planned, not implemented; the existing lock screen still uses its provisional fixed colors. See [visual direction](docs/DESIGN.md#phase-04--approved-visual-identity) and [architecture](docs/ARCHITECTURE.md#planned-shared-theme-contract-phase-04).

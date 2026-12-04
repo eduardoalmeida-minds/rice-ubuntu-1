@@ -42,3 +42,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Weather uses the existing Ubuntu Python 3 standard library (tomllib, urllib, JSON, fcntl); no additional packages or SDK.
 
 - Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.
+
+- Shared dynamic palette: owner-approved architecture requirement (maximum four wallpaper-derived colors), not yet implemented. Desktop wallpaper service, extraction/validation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the same shared palette.
