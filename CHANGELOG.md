@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — Apply owner-selected workspace swipe values
+
+- Supersede initial gesture tuning with distance 1000 and cancellation ratio 0.0 exactly, leaving ordinary touchpad scrolling and other input settings unchanged.
+- Synchronize deployment assertions and documentation. Static source checks passed; full deployment and physical gesture acceptance pending.
+
+
 ## 2026-12-04 — Make workspace touchpad swipes more responsive
 
 - Set native workspace swipe distance to 180 and completion ratio to 0.30; preserve all existing bindings and other input settings.
