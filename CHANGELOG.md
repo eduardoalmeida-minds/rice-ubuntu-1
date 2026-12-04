@@ -153,3 +153,10 @@
 - Apply through a managed overlay with pre-apply backups, live reload checks and rollback.
 - Preserve GNOME fallback and existing system configuration.
 - Document provisional choices and pending on-device acceptance tests.
+
+## 2026-12-04 — Phase 05 initial implementation
+
+- Add Rofi static-image picker, two persisted independent adaptive palettes, and immutable normalized wallpaper assets.
+- Add managed Hyprpaper startup/recovery, desktop borders, and independent lock palette adapters for both profiles, glass, avatar, media, battery and weather glyphs.
+- Preserve lock/idle policies and geometry. No crossfade workaround, new shortcut or unofficial repository.
+- Initial palette/picker, exact lock renderer and lifecycle tests passed in isolation; refined picker/media, full integrated suite and laptop acceptance pending.

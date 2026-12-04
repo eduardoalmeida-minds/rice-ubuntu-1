@@ -5,7 +5,7 @@
 From Ubuntu/Hyprland, install reviewed packages from Ubuntu repositories:
 
 ```bash
-sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil
+sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil hyprpaper rofi
 cd ~/Workspace/rice-ubuntu-1
 git pull --ff-only
 bash scripts/apply.sh
@@ -41,10 +41,10 @@ The 120/300/480/900 second actions remain dim/lock/display-off/suspend on batter
 
 - Inset rounded wallpaper-based glass panel. Localized blur is prepared once at apply; no desktop capture is used as the persistent lock background. Automatic/sleep and fallback lock skip animations. Manual mode uses native desktop-to-wallpaper fades. True staged blur/unblur and animated image not implemented.
 - Local ~/.face (PNG/JPEG/WebP) if present at apply; otherwise generic avatar. The profile image is private and not copied into Git.
-- Date uses English abbreviations and correct ordinal suffix. Clock is 24h. Battery reads sysfs and draws a proportional fill icon before the centered percentage/status text; charging/full green, low amber at <=20%, critical red at <=10%, normal light blue. No icon font or network required. The widget polls every 2 seconds and rewrites only on change.
+- Date uses English abbreviations and correct ordinal suffix. Clock is 24h. Battery reads sysfs and draws a proportional fill icon before the centered percentage/status text; palette foreground with proportional fill and explicit Low/Critical status at <=20%/<=10%. No icon font or network required. The widget polls every 2 seconds and rewrites only on change.
 - Weather uses manually selected Miami, Florida via Open-Meteo; the separate Hyprland worker refreshes a private cache. Lock screen only reads it. See WEATHER.md for exact configuration, stale/expiry rules and offline behavior.
 - Media card remains visible for Playing and Paused. It shows title, artist, local cover art or generic icon, elapsed/total time and read-only progress; previous/play-pause/next target the selected player. Metadata is deliberately visible on the lock screen per owner request. Remote artwork is not downloaded. If the browser does not expose a capability it may ignore that action.
-- Initial color and Ubuntu Sans are provisional. Exact layout and widget rendering must be checked on the actual panel.
+- Colors derive from independent lock palette; Ubuntu Sans remains provisional. Exact layout and widget rendering must be checked on the actual panel.
 
 ## Recovery and testing
 
@@ -65,7 +65,7 @@ bash ~/.config/hypr/rice-ubuntu-1-session.sh quick-lock
 
 To debug the normal manual shortcut, run the wrapper directly in a terminal or inspect the private runtime log at $XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log (shortcut launches). Do not share passwords or private log contents.
 
-The full-screen wallpaper comes from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg and is not copied into Git. The renderer prepares an opaque composited image with the localized blurred, tinted and rounded panel; missing/invalid wallpaper uses a solid fallback. Change the source file and rerun apply to regenerate. The generated image is content-addressed in the private state assets directory; keep it for rollback.
+The full-screen wallpaper comes from the independent lock selection. The previous Pikachu wallpaper is retained on first migration if present. The renderer uses local wallpaper and palette; invalid selections abort before active configuration mutation. Use the picker in WALLPAPERS.md. The generated image is content-addressed in the private state assets directory; keep it for rollback.
 
 Native 900ms fade-in and 700ms fade-out crossfade the captured desktop and wallpaper plus UI on one shared opacity timeline. Exact blur-first sequencing is unavailable in Hyprlock 0.9.2. The manual mode may acquire resources for up to two seconds before locking; no artificial delay or grace period is added. Test while attended and on a non-sensitive workspace, since native fades can reveal the previous screen. Quick and automatic paths avoid animation and use immediate render. No fake lock or authentication changes.
 

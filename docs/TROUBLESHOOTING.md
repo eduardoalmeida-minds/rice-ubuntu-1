@@ -65,3 +65,7 @@ The owner confirmed brightnessctl cannot write intel_backlight, but busctl login
 ### Hypridle background startup
 
 Check `pgrep -ax hypridle`, `bash scripts/check.sh` and the runtime log in SESSION_SECURITY.md. If absent, use the documented dispatcher command or log in again. Do not run a second daemon. Multiple/foreign instances cause refusal, not broad process killing. An accepted dispatch is not a readiness check.
+
+## Phase 05 wallpaper/palette
+
+Check `apt-cache policy hyprpaper rofi` for required version candidates. Apply refuses competing/unmanaged wallpaper daemons; stop the identified process yourself rather than using indiscriminate kill commands. `bash scripts/check.sh` reports both manifests and runtime state. Inspect `$XDG_RUNTIME_DIR/rice-ubuntu-1-hyprpaper.log` if dispatch succeeds but artwork does not appear. Invalid selections abort before mutation. Roll back if activation fails; log out and back in if needed. Keep private immutable assets for older snapshots. See WALLPAPERS.md.

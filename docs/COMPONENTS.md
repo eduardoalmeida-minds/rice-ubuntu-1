@@ -19,7 +19,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Shell | Bash 5.3.9 (observed) | Current, not final choice | Not managed |
 | Desktop portal | xdg-desktop-portal-hyprland | Installation requested; runtime not tested | Outside current overlay |
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
-| Wallpaper backend / graphical picker | Hyprpaper 0.8.3-1 + Rofi 2.0.0-0.2 (selected) | Official APT candidates confirmed; installation not confirmed; instant switching accepted for now, native crossfade deferred; swww/awww not found | ~/Pictures/Wallpapers; separate desktop and lock selections |
+| Wallpaper backend / graphical picker | Hyprpaper 0.8.3-1 + Rofi 2.0.0-0.2 (selected) | Official APT candidates confirmed; integration implemented, device acceptance pending; instant switching, crossfade deferred | ~/Pictures/Wallpapers; separate desktop and lock selections |
 | Bar/dock, notifications, launcher | Undecided | Not managed | Future |
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Four idle actions reported working; background startup pending device acceptance | hypridle.conf; session helper idle-start; private runtime log |
@@ -44,4 +44,4 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 
 - Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.
 
-- Independent dynamic palettes: approved adaptive dominant-color extraction with brightness/saturation adjustments, adaptive light/dark and at most four colors in four roles per context; not yet implemented. Desktop and lock wallpapers are independent sources. All desktop components consume the desktop palette; both lock profiles and lock widgets consume the lock palette. Desktop wallpaper service, picker, concrete extraction/validation implementation and application adapters remain to be selected. Existing lock renderer and widget colors are transitional; migrate them to the lock palette.
+- Independent dynamic palettes: implemented in scripts/wallpaper.py; independent four-role desktop and lock manifests, initial desktop borders and Rofi plus lock profile and widget adapters. Future component adapters and live acceptance pending. See WALLPAPERS.md.

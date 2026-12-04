@@ -143,3 +143,7 @@ The owner explicitly requires independently selected lock-screen artwork and an 
 ## Phase 05 — Backend selection and crossfade deferral
 
 Owner explicitly authorizes deferring smooth transitions only when suitable native support is unavailable through official Ubuntu packages. The confirmed repository candidates are Hyprpaper 0.8.3-1 and Rofi 2.0.0-0.2; SWWW and AWWW are unavailable. Swaybg lacks native transitions; wpaperd's upstream explicitly excludes Hyprland support. Proceed with Hyprpaper and Rofi, accepting instant switching temporarily. Preserve smooth crossfade as a future enhancement when suitable native support becomes available in official Ubuntu repositories. No unofficial packages, source builds or custom animation workarounds. All independent wallpaper/palette rules remain unchanged.
+
+## Phase 05 — Implementation defaults
+
+First apply prompts for desktop artwork; retain the previously approved Pikachu lock image if present, otherwise prompt separately. Use two managed manifests and a shared adaptive four-role extraction algorithm, with foreground >=7:1 and accents >=4.5:1 on the surface. Preserve existing lock geometry and 24px blur; tint starts at 46% and increases if needed for contrast. Battery uses palette color, fill and explicit status text instead of fixed colors. Invoke picker from terminal until a shortcut is chosen. Native Hyprpaper restart on desktop configuration change; no custom transition. These implementation choices await visual acceptance.

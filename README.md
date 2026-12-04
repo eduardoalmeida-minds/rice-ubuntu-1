@@ -18,10 +18,10 @@ bash scripts/apply.sh
 
 Run apply from a terminal inside Hyprland. No root privileges, package installs, driver changes, or network downloads are performed by the scripts. Review changes before applying.
 
-## Phase 03 prerequisites
+## Phase 03 and 05 prerequisites
 
 ```bash
-sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil
+sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil hyprpaper rofi
 ```
 
 Read [session security](docs/SESSION_SECURITY.md) before first lock and idle trial. Apply will refuse missing or incompatible dependencies. Hypridle now starts in the background after apply and at Hyprland login. Stop the old foreground trial with Ctrl+C before the first update.
@@ -39,6 +39,8 @@ To download without applying: `git pull --ff-only`.
 
 ```bash
 bash scripts/check.sh
+python3 tests/wallpaper.py
+bash tests/wallpaper-lifecycle.sh
 python3 tests/lock_background.py
 python3 tests/lock_media.py
 python3 tests/weather.py
@@ -72,7 +74,7 @@ See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHAN
 
 ## Lock screen
 
-Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg with an inset rounded frosted module. Rerun apply after changing the image. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Managed idle autostart is enabled.
+Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from the independent lock wallpaper and palette, with an inset rounded frosted module. Change it with the picker. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Managed idle autostart is enabled.
 
 The lock screen now includes a local player card which stays present when playback is paused. Track information and local artwork are visible while locked. Weather sits below the date. The quick-lock shortcut uses the physical L key code; `scripts/check.sh` reports available per-mode launch diagnostics. Native fade is owner-confirmed at 996bb32; current tuning is 900ms in and 700ms out, not an exact staged blur. The battery icon reflects charge and the media buttons are aligned for the native 1920px viewport.
 
@@ -84,8 +86,19 @@ Idle dimming uses the existing systemd-logind SetBrightness API on the confirmed
 
 ## Visual identity (Phase 04)
 
-Owner-approved: two independent wallpaper-derived palettes, each with at most four colors: a shared desktop palette and a separate lock-screen palette. Adaptive dominant-color extraction with brightness/saturation adjustments for contrast, adaptive light/dark appearance, and four shared roles (surface, foreground, primary and secondary accents). Modern minimalism, moderate frosted-glass transparency, soft blur, subtle borders/shadows, rounded corners, balanced spacing, monochrome icons, palette-only gradients and smooth decelerating animations without exaggerated bounce. The two palette generation and propagation pipelines are planned, not implemented; the existing lock screen still uses its provisional fixed colors. See [visual direction](docs/DESIGN.md#phase-04--approved-visual-identity) and [architecture](docs/ARCHITECTURE.md#planned-shared-theme-contract-phase-04).
+Owner-approved: two independent wallpaper-derived palettes, each with at most four colors: a shared desktop palette and a separate lock-screen palette. Adaptive dominant-color extraction with brightness/saturation adjustments for contrast, adaptive light/dark appearance, and four shared roles (surface, foreground, primary and secondary accents). Modern minimalism, moderate frosted-glass transparency, soft blur, subtle borders/shadows, rounded corners, balanced spacing, monochrome icons, palette-only gradients and smooth decelerating animations without exaggerated bounce. Both independent palette pipelines and initial adapters for desktop borders, Rofi and the lock screen are implemented; later desktop components will adopt the desktop palette in their own phases. See [visual direction](docs/DESIGN.md#phase-04--approved-visual-identity) and [architecture](docs/ARCHITECTURE.md#planned-shared-theme-contract-phase-04).
 
 ## Wallpaper management (Phase 05)
 
-Owner-approved: manual graphical picker with image previews, static images for now, library ~/Pictures/Wallpapers, one shared desktop wallpaper across monitors, independently selected lock-screen wallpaper, instant desktop wallpaper switching for now (smooth crossfade deferred until available through suitable official Ubuntu packages), and automatic palette propagation on wallpaper change. The desktop and lock-screen images are independent palette sources. Changing either image automatically regenerates its own palette without changing the other image or palette. Hyprpaper 0.8.3-1 and Rofi 2.0.0-0.2 are the selected official package candidates. The picker integration, backend configuration and adaptive extraction code are not implemented yet. Install prerequisites separately with sudo apt install hyprpaper rofi.
+Owner-approved: manual graphical picker with image previews, static images for now, library ~/Pictures/Wallpapers, one shared desktop wallpaper across monitors, independently selected lock-screen wallpaper, instant desktop wallpaper switching for now (smooth crossfade deferred until available through suitable official Ubuntu packages), and automatic palette propagation on wallpaper change. The desktop and lock-screen images are independent palette sources. Changing either image automatically regenerates its own palette without changing the other image or palette. Hyprpaper 0.8.3-1 and Rofi 2.0.0-0.2 are the selected official package candidates. Initial integration is implemented; laptop acceptance is pending. Install prerequisites separately with `sudo apt install hyprpaper rofi`. First apply prompts for the desktop image and retains the existing Pikachu lock image if present, otherwise prompts for the lock image too.
+
+To change either wallpaper later:
+
+```bash
+python3 scripts/wallpaper.py pick
+# Direct target selection:
+python3 scripts/wallpaper.py pick desktop
+python3 scripts/wallpaper.py pick lock
+```
+
+See [wallpaper management](docs/WALLPAPERS.md) for recovery and acceptance. No new shortcut assigned.
