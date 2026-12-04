@@ -16,6 +16,7 @@ Read this file before making changes. This repository is the single source of tr
 - No passwords, tokens, certificates, VPN files, user-specific secrets, raw system logs or full home-directory dumps in Git. Do not commit proprietary/reference images without permission. Do not change repository visibility.
 - No direct edits to generated config; modify the tracked modules. Do not add application directories, frameworks, generators or dependencies without a concrete need.
 - Preserve the pull/apply and rollback workflow. New managed files require explicit ownership, destination, backup, failure recovery and tests. Never use broad destructive sync commands.
+- Weather locations are always explicitly chosen by the owner. Never detect or infer them; change the tracked manual city and coordinates together only on request. Keep weather network access separate from locking/authentication.
 - No unattended device use until an actual locker and idle behavior have been configured and tested.
 
 ## Documentation contracts

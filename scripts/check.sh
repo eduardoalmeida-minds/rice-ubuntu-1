@@ -18,7 +18,7 @@ done
 if python3 -c 'import PIL' >/dev/null 2>&1; then echo 'python3-pil: present'; else echo 'python3-pil: missing'; fi
 if [[ -r "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg" ]]; then echo 'Lock wallpaper: present'; else echo 'Lock wallpaper: missing (solid fallback)'; fi
 printf '\n=== Managed files ===\n'
-for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py; do
+for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi
@@ -32,6 +32,12 @@ for mode in lock quick-lock auto-lock; do
         grep -E '^\[rice\]|Starting fade|onLockLocked|Skipping screencopy|Missing screenshot|Config has errors' "$log" || true
     fi
 done
+printf '\n=== Weather (local cache only) ===\n'
+if [[ -f "$config/rice-ubuntu-1-weather.py" ]]; then
+    python3 "$config/rice-ubuntu-1-weather.py" status || printf 'Weather configuration or cache unavailable.\n'
+else
+    printf 'Weather integration not deployed.\n'
+fi
 printf '\n=== Hyprland ===\n'
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null && hyprctl monitors >/dev/null 2>&1; then
     for query in version configerrors monitors 'getoption general:layout' 'getoption input:follow_mouse' 'getoption input:kb_layout' 'getoption input:kb_variant' workspaces; do

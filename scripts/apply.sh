@@ -105,6 +105,7 @@ for name in "${extra_files[@]}"; do
     if [[ "$name" == *.sh ]]; then bash -n "$stage/$name" || die "Invalid script: $name"; fi
     if [[ "$name" == *.py ]]; then python3 -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$stage/$name" || die "Invalid Python script: $name"; fi
 done
+python3 "$stage/rice-ubuntu-1-weather.py" validate || die "Invalid manual weather location."
 cp -p -- "$main" "$stage/hyprland.conf"
 if ! grep -Fxq -- "$marker" "$main"; then
     printf '\n%s\n%s\n' "$marker" "$source_line" >> "$stage/hyprland.conf"
@@ -123,6 +124,11 @@ if install_session && atomic_copy "$stage/rice-ubuntu-1.conf" "$overlay" &&
    atomic_copy "$stage/hyprland.conf" "$main" &&
    reload_and_check; then
     printf 'Rice applied. No configuration errors reported. Test using docs/TESTING.md.\n'
+    # Start the weather worker in the running session after a successful apply.
+    # exec-once handles future logins; the worker uses a per-session singleton lock.
+    if [[ "$(hyprctl dispatch exec "python3 $config_dir/rice-ubuntu-1-weather.py worker" 2>/dev/null)" != ok* ]]; then
+        printf 'Weather worker launch not confirmed; check weather status or log in again.\n' >&2
+    fi
 else
     printf 'Apply failed; restoring pre-apply configuration.\n' >&2
     restore "$backup" || die "Automatic rollback failed. Run bash scripts/rollback.sh from a TTY."

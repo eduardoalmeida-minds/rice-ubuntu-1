@@ -7,7 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/repo" "$tmp/bin" "$tmp/home" "$tmp/config/hypr" "$tmp/state"
 cp -R "$repo/scripts" "$repo/config" "$tmp/repo/"
-export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state"
+export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
 export HYPRLAND_INSTANCE_SIGNATURE=mock PATH="$tmp/bin:$PATH"
 mkdir -p "$HOME/Pictures/Wallpapers"
 python3 -c 'from PIL import Image; import sys; Image.new("RGB", (320, 200), "steelblue").save(sys.argv[1])' "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg"
@@ -22,6 +22,7 @@ case "$1" in
     version) echo "Hyprland ${MOCK_VERSION:-0.53.3}" ;;
     monitors) echo 'Mock monitor' ;;
     reload) echo ok ;;
+    dispatch) printf '%s\n' "$*" >> "$XDG_STATE_HOME/mock-dispatch.log"; echo ok ;;
     configerrors)
         if grep -q 'MOCK_INVALID' "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1.conf" 2>/dev/null; then echo 'Mock configuration error'; fi
         ;;
@@ -35,7 +36,7 @@ printf '#!/bin/bash\necho hypridle v0.1.7\n' > "$tmp/bin/hypridle"
 printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/brightnessctl"
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/playerctl"
 chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py)
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -106,6 +107,13 @@ done
 for f in "${session_files[@]}"; do
     if grep -Eq '@[A-Z_]+@' "$XDG_CONFIG_HOME/hypr/$f"; then echo "Unresolved token: $f" >&2; exit 1; fi
 done
+grep -Fxq "exec-once = python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-weather.py worker" "$overlay"
+grep -Fxq "dispatch exec python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-weather.py worker" "$XDG_STATE_HOME/mock-dispatch.log"
+python3 "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-weather.py" validate
+grep -Fq 'rice-ubuntu-1-weather.py location' "$visual"
+[[ "$(python3 "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-weather.py" show)" == 'Weather unavailable' ]]
+[[ ! -e "$XDG_CACHE_HOME/rice-ubuntu-1/weather-v1.json" ]]
+pass 'weather deployment, worker dispatch and offline read'
 pass 'both profiles reference the same immutable wallpaper asset'
 pass 'first apply, session templates and backup'
 bash "$apply"
@@ -122,6 +130,16 @@ cmp "$tmp/managed-overlay" "$overlay"
 rm "$tmp/repo/config/hypr/conf/99-test.conf"
 for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
 pass 'failed reload validation restores previous config'
+# Invalid manual coordinates must fail before changing any active files.
+location_template="$tmp/repo/config/hypr/session/rice-ubuntu-1-weather.toml"
+cp "$location_template" "$tmp/location-original"
+printf '\nlatitude = 999\n' >> "$location_template"
+reject bash "$apply"
+for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
+cmp "$tmp/managed-main" "$main"
+cmp "$tmp/managed-overlay" "$overlay"
+mv "$tmp/location-original" "$location_template"
+pass 'invalid weather location rejected before deployment'
 reject bash "$rollback" '../invalid'
 pass 'invalid rollback target rejected'
 env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"

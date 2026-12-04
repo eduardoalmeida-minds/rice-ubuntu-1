@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Integrate manually selected Miami weather
+
+- Add Open-Meteo current conditions, Celsius and weather symbols; city/provider line below the existing weather label. Location is explicit, never detected.
+- Add separate per-Hyprland-session refresh worker, validated offline cache, 15-minute refresh target, 5-minute retry floor, 30-minute stale marker and 6-hour expiry. No lock-time HTTP, no packages or credential changes.
+- Include helper/location in reversible deployment; validate location before apply, start worker after successful apply, and add offline diagnostics. Weather unit tests passed; extended deployment and live laptop/provider acceptance remain pending.
+
+
 ## 2026-12-03 — Polish accepted lock-screen layout
 
 - Correct media-button coordinates for the native 1920x1200 viewport; keep the existing card and player behavior.

@@ -1,0 +1,5 @@
+# rice-ubuntu-1: managed session file
+# Location is always selected manually. No GPS, IP lookup or auto-geocoding.
+city = "Miami, Florida"
+latitude = 25.7617
+longitude = -80.1918

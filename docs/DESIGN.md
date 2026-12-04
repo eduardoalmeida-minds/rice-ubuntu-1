@@ -46,7 +46,7 @@ References:
 
 ### Confirmed layout (Phase 03)
 
-Left 30% translucent glass panel with rounded corners; right solid artwork area for now. Digital 24h clock, English weekday/abbreviated month/ordinal day/year directly below. Weather temperature/icon/conditions, battery, profile picture above username/password. No keyboard layout. Playback-only controls at the bottom (previous/pause/next); no title/album information. Native implementation approximates frosted glass with an alpha-tinted panel over an opaque solid color. True localized blur, animated artwork and sequential blur/fade choreography are future requirements. Initial colors and Ubuntu Sans are provisional. Profile image loads from local ~/.face if present; otherwise generic avatar. Weather stays unavailable until the owner chooses a data source/location; the cache contract is in SESSION_SECURITY.md.
+Left 30% translucent glass panel with rounded corners; right solid artwork area for now. Digital 24h clock, English weekday/abbreviated month/ordinal day/year directly below. Weather temperature/icon/conditions, battery, profile picture above username/password. No keyboard layout. Playback-only controls at the bottom (previous/pause/next); no title/album information. Native implementation approximates frosted glass with an alpha-tinted panel over an opaque solid color. True localized blur, animated artwork and sequential blur/fade choreography are future requirements. Initial colors and Ubuntu Sans are provisional. Profile image loads from local ~/.face if present; otherwise generic avatar. Weather was initially unavailable pending a provider; the current integration is described in WEATHER.md.
  
 ### Latest reference: floating frosted module
 
@@ -61,3 +61,7 @@ Keep the accepted inset panel and Pikachu wallpaper geometry. Place weather at +
 ### Owner feedback at 996bb32
 
 The supplied laptop photo shows the native fade is working (owner report), the weather is correctly above the avatar, and the revised media card is visible with local cover art. The three clickable labels were offset too far right, including the next icon outside the card. The card's 376px size uses native framebuffer pixels, while the old percentage offsets were computed against the 1536px logical viewport. On eDP-1 (1920 native pixels) use card-local centers 268/307/346, resulting in -26.53%/-24.50%/-22.47% center-relative x positions. Keep y and card proportions unchanged. Reduce localized blur to radius 24, keep tint 46% unchanged; manual linear fades 900/700ms. Battery text and vector battery indicator are rendered together, centered on the previous battery row, with proportional fill and state colors. No icon font required. Other layout unchanged.
+
+### Manual-city weather integration
+
+Keep the current weather row at +16% (between date and profile). Display a short icon, rounded Celsius and English condition at that position; add a smaller city/provider credit at +13%. Miami, Florida is explicitly selected. Cache-only rendering: unavailable and Cached states are intentional. No other widget positions, wallpaper, blur or fade changes in this milestone.

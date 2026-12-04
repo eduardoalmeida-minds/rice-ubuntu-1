@@ -58,7 +58,7 @@ On the actual laptop:
 - Confirm the local Pikachu image is used full-screen, unblurred outside the inset panel and smoothly blurred inside it. Compare inset, width, height, large corners and spacing with the latest reference.
 - Super+L starts the native manual fade, wrong password is rejected, correct password unlocks and the fade reverses. No separate timed blur stage is claimed.
 - Super+Shift+L or direct quick-lock command locks immediately, with no fade.
-- Confirm clock/date, avatar, username/password, weather placeholder, battery and media controls for playing/paused players. The keyboard layout label stays absent.
+- Confirm clock/date, avatar, username/password, cached weather, battery and media controls for playing/paused players. The keyboard layout label stays absent.
 - Test at the target 1920x1200/125%; other aspect ratios and monitor hotplug require real checks.
 - Proceed to foreground idle validation only after the manual/fallback paths work.
 
@@ -69,3 +69,7 @@ Run `python3 tests/lock_media.py` for fake player metadata, local-art/remote-art
 ### Battery and visual tuning
 
 Run `python3 tests/lock_media.py` for battery fixture parsing, invalid/missing data, proportional fill, low/charging colors and cached image updates. Run `python3 tests/lock_background.py` for the revised radius-24 renderer; deployment tests assert both battery placeholder references and updated 900/700ms fades and button positions. On device verify the three buttons sit inside the card, play/pause still works, the battery icon precedes its text and follows the actual charge level, and the reduced blur/fade matches preference. No changes to idle acceptance.
+
+### Weather integration
+
+Run `python3 tests/weather.py` (no live HTTP), followed by `bash tests/deployment.sh`. Verify that both deployed files exist, invalid TOML is rejected before mutation, both profiles use the same manual location and the worker dispatch is mocked in deployment tests. Actual acceptance: after apply, run the deployed helper's status/refresh commands from WEATHER.md. Confirm Miami, Florida and a realistic temperature, condition/icon, provider line below the weather and no profile overlap. Check that the next lock reads cache, weather remains readable offline with the correct Cached/expired behavior, and authentication remains independent. Verify a login starts one worker; rollback to before this milestone removes its startup rule and files, and worker exits on its next check. Do not change the actual city just to test; fixture tests cover mismatch. Idle remains untested.

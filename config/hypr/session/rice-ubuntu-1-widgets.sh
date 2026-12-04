@@ -22,25 +22,7 @@ case "${1:-}" in
         printf 'Battery unavailable\n'
         ;;
     weather)
-        # Future provider writes a private cache: integer Celsius|condition code.
-        # Never make network calls or evaluate cache contents.
-        cache="${XDG_CACHE_HOME:-$HOME/.cache}/rice-ubuntu-1/weather"
-        if [[ -f "$cache" && ! -L "$cache" ]]; then
-            IFS='|' read -r temp condition < "$cache" || true
-            if [[ "${temp:-}" =~ ^-?[0-9]{1,3}$ ]]; then
-                case "${condition:-}" in
-                    clear) icon='☀'; desc=Clear;;
-                    cloudy) icon='☁'; desc=Cloudy;;
-                    rain) icon='☂'; desc=Rain;;
-                    snow) icon='❄'; desc=Snow;;
-                    fog) icon='≋'; desc=Fog;;
-                    storm) icon='⚡'; desc=Storm;;
-                    *) icon=''; desc='';;
-                esac
-                if [[ -n "$desc" ]]; then printf '%s %s°C · %s\n' "$icon" "$temp" "$desc"; exit 0; fi
-            fi
-        fi
-        printf 'Weather unavailable\n'
+        exec python3 "$(dirname -- "${BASH_SOURCE[0]}")/rice-ubuntu-1-weather.py" show
         ;;
     *) exit 2;;
 esac

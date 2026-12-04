@@ -53,3 +53,7 @@ Run apply after changing ~/Pictures/Wallpapers/pikachu_wallpaper.jpg. Missing/un
 Use `bash scripts/check.sh` after testing both. The new binding for Super+Shift+L uses code:46. If the quick-lock log is missing, inspect `hyprctl binds` and confirm the physical keycode/modifiers with Ubuntu-packaged wev if needed; do not remap the whole keyboard. If log exists, inspect the first mode/profile lines and errors. The immediate profile must disable animations, the manual profile must enable them; compare direct wrapper invocations. Native fades depend on screencopy resources and renderer timing, not a programmable staged blur. Avoid speculative driver changes.
 
 If media card does not appear, check `playerctl -l` and `playerctl status` while playing/paused. No HTTP artwork fetching is performed. Unknown length hides the progress bar; the elapsed label is still shown.
+
+### Weather unavailable
+
+See WEATHER.md. Check the deployed helper's status, then force one refresh if needed. If offline, the last valid matching-city data remains usable until expiry. If the manual city changes, the old city's cache is deliberately hidden. Do not use automatic IP/location detection as a fallback. Check the worker after login or start it manually using the documented dispatcher command. Locking and unlocking are independent of this widget.
