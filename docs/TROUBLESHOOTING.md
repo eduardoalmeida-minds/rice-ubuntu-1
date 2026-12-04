@@ -42,3 +42,8 @@ Apply intentionally refuses other compositor versions until compatibility is rev
 ## Phase 03
 
 See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or rolling back. Do not activate idle until manual lock/unlock is verified. No weather network service is configured yet. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.
+
+
+## Lock wallpaper / native fades
+
+Run apply after changing ~/Pictures/Wallpapers/pikachu_wallpaper.jpg. Missing/unreadable files produce a solid fallback; install Ubuntu python3-pil if preflight fails. The local state/assets directory contains generated immutable images used by rollback snapshots. Do not delete images referenced by active configs or backups. For shortcut failures, test `bash ~/.config/hypr/rice-ubuntu-1-session.sh lock` in a terminal and inspect `$XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log` after a shortcut launch. Immediate fallback: `bash ~/.config/hypr/rice-ubuntu-1-session.sh quick-lock`. Native fading may briefly show the desktop snapshot; use quick lock when privacy is important.

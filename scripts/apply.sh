@@ -6,12 +6,14 @@ live_session || die 'Run apply.sh from a terminal inside your running Hyprland s
 version="$(hyprctl version)"
 [[ "$version" == *"Hyprland 0.53.3"* ]] || die 'This initial config targets Hyprland 0.53.3. Review compatibility before upgrading.'
 # Version-specific session components; no sudo or package installs here.
-for cmd in hyprlock hypridle brightnessctl playerctl; do
-    command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install hyprlock hypridle brightnessctl playerctl'
+for cmd in hyprlock hypridle brightnessctl playerctl python3 sha256sum; do
+    command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil'
 done
 [[ "$(hyprlock -V)" == *"0.9.2"* ]] || die 'Review hyprlock compatibility (target 0.9.2).'
 [[ "$(hypridle -V)" == *"0.1.7"* ]] || die 'Review hypridle compatibility (target 0.1.7).'
 [[ "$config_dir" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'Config path contains unsupported characters for native command templates.'
+[[ "$state" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'State path contains unsupported characters for native command templates.'
+python3 -c 'import PIL' >/dev/null 2>&1 || die 'Install the official Ubuntu python3-pil package.'
 source_line="source = $overlay"
 if grep -Fxq -- "$marker" "$main"; then
     grep -Fxq -- "$source_line" "$main" || die 'Managed source marker exists but the source path differs.'
@@ -34,28 +36,44 @@ parts=("$repo_dir"/config/hypr/conf/*.conf)
         printf '\n'
     done
 } > "$stage/rice-ubuntu-1.conf"
-# Render session files; no local profile data is copied into Git.
-profile=""
-if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then profile="$HOME/.face"; fi
+# Pre-render the wallpaper only during apply, not while acquiring a session lock.
+wallpaper="$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg"
+python3 "$repo_dir/scripts/render-lock-background.py" "$wallpaper" "$stage/lock-background.png"
+assets="$state/assets"
+[[ ! -L "$assets" ]] || die "Refusing symbolic-link asset directory: $assets"
+mkdir -p -- "$assets"
+digest="$(sha256sum "$stage/lock-background.png")"
+digest="${digest%% *}"
+[[ "$digest" =~ ^[a-f0-9]{64}$ ]] || die "Invalid generated image digest."
+background="$assets/lock-$digest.png"
+if [[ -e "$background" || -L "$background" ]]; then
+    [[ -f "$background" && ! -L "$background" ]] || die "Invalid existing background asset: $background"
+    cmp -s -- "$stage/lock-background.png" "$background" || die "Cached background does not match its digest."
+else
+    mv -- "$stage/lock-background.png" "$background"
+fi
+# Old snapshots retain their immutable asset paths. No wallpaper or screenshot enters Git.
+profile_widget=""
+if [[ "$HOME" =~ ^[a-zA-Z0-9_./-]+$ && -f "$HOME/.face" ]]; then
+    printf -v profile_widget 'image {\n    monitor =\n    path = %s\n    size = 116\n    rounding = -1\n    border_size = 2\n    border_color = rgba(FFFFFF65)\n    position = -30.7%%, 6.5%%\n    halign = center\n    valign = center\n    zindex = 3\n}' "$HOME/.face"
+fi
 for name in "${extra_files[@]}"; do
     source_name="$name"
-    if [[ "$name" == rice-ubuntu-1-lock-visual.conf ]]; then
-        source_name=rice-ubuntu-1-lock.conf
-    fi
+    if [[ "$name" == rice-ubuntu-1-lock-visual.conf ]]; then source_name=rice-ubuntu-1-lock.conf; fi
     content="$(cat -- "$repo_dir/config/hypr/session/$source_name")"
-    if [[ "$name" == rice-ubuntu-1-lock-visual.conf ]]; then
-        content="${content//@LOCK_BACKGROUND@/screenshot}"
-        content="${content//@LOCK_IMMEDIATE@/false}"
-        content="${content//@LOCK_FADE_SPEED@/8}"
-        content="${content//@LOCK_PANEL_TINT@/rgba(18233799)}"
-    elif [[ "$name" == rice-ubuntu-1-lock.conf ]]; then
-        content="${content//@LOCK_BACKGROUND@/}"
-        content="${content//@LOCK_IMMEDIATE@/true}"
-        content="${content//@LOCK_FADE_SPEED@/6}"
-        content="${content//@LOCK_PANEL_TINT@/rgba(FFFFFF18)}"
-    fi
+    case "$name" in
+        rice-ubuntu-1-lock-visual.conf)
+            content="${content//@LOCK_IMMEDIATE@/false}"
+            content="${content//@LOCK_ANIMATIONS@/true}"
+            ;;
+        rice-ubuntu-1-lock.conf)
+            content="${content//@LOCK_IMMEDIATE@/true}"
+            content="${content//@LOCK_ANIMATIONS@/false}"
+            ;;
+    esac
+    content="${content//@LOCK_BACKGROUND@/$background}"
     content="${content//@CONFIG_DIR@/$config_dir}"
-    content="${content//@PROFILE@/$profile}"
+    content="${content//@PROFILE_WIDGET@/$profile_widget}"
     if [[ "$content" =~ @[A-Z_]+@ ]]; then die "Unresolved template token in $name"; fi
     printf '%s\n' "$content" > "$stage/$name"
     if [[ "$name" == *.sh ]]; then bash -n "$stage/$name" || die "Invalid script: $name"; fi

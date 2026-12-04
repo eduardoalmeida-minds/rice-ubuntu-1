@@ -3,21 +3,22 @@
 set -euo pipefail
 config="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 case "${1:-}" in
-    lock|auto-lock|visual-lock)
+    lock|auto-lock|visual-lock|quick-lock)
         [[ -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || exit 1
         [[ -r /etc/pam.d/hyprlock ]] || { echo 'Hyprlock PAM configuration missing; cannot verify locking.' >&2; exit 1; }
         [[ -n "${XDG_RUNTIME_DIR:-}" ]] || exit 1
         umask 077
         exec 8>"$XDG_RUNTIME_DIR/rice-ubuntu-1-hyprlock.lock"
-        flock -n 8 || exit 0
-        # The visual trial uses native pre-lock resource acquisition, not an
-        # overlay or an artificial sleep. Keep quick/automatic locking immediate.
-        if [[ "$1" == visual-lock ]]; then
+        flock -n 8 || { echo "Another lock attempt is already running." >&2; exit 0; }
+        # Normal manual lock uses the same known shortcut with native fades.
+        # Automatic and emergency quick lock skip screenshot acquisition for animation.
+        if [[ "$1" == lock || "$1" == visual-lock ]]; then
             flags=(--config "$config/rice-ubuntu-1-lock-visual.conf" --grace 0)
         else
-            flags=(--config "$config/rice-ubuntu-1-lock.conf" --grace 0 --immediate-render)
-            [[ "$1" != auto-lock ]] || flags+=(--no-fade-in)
+            flags=(--config "$config/rice-ubuntu-1-lock.conf" --grace 0 --immediate-render --no-fade-in)
         fi
+        # Keep logs for shortcut-launched failures without logging password input.
+        if [[ ! -t 2 ]]; then exec >"$XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log" 2>&1; fi
         exec hyprlock "${flags[@]}"
         ;;
     suspend-on-battery)
@@ -41,5 +42,5 @@ case "${1:-}" in
         # logind + hypridle inhibit_sleep=3 requests a lock before suspension.
         exec systemctl suspend
         ;;
-    *) echo 'Usage: lock | auto-lock | visual-lock | suspend-on-battery' >&2; exit 2 ;;
+    *) echo 'Usage: lock | quick-lock | auto-lock | visual-lock | suspend-on-battery' >&2; exit 2 ;;
 esac

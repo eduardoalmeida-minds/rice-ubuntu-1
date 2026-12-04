@@ -12,9 +12,11 @@ else
     printf 'Not a Git working tree.\n'
 fi
 printf '\n=== Required commands ===\n'
-for cmd in bash git flock hyprctl kitty hyprlock hypridle brightnessctl playerctl; do
+for cmd in bash git flock hyprctl kitty hyprlock hypridle brightnessctl playerctl python3; do
     if command -v "$cmd" >/dev/null; then printf '%s: present\n' "$cmd"; else printf '%s: missing\n' "$cmd"; fi
 done
+if python3 -c 'import PIL' >/dev/null 2>&1; then echo 'python3-pil: present'; else echo 'python3-pil: missing'; fi
+if [[ -r "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg" ]]; then echo 'Lock wallpaper: present'; else echo 'Lock wallpaper: missing (solid fallback)'; fi
 printf '\n=== Managed files ===\n'
 for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi

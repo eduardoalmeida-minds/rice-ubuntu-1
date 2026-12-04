@@ -12,7 +12,7 @@ Read this file before making changes. This repository is the single source of tr
 ## Non-negotiable constraints
 - Ubuntu 26.04 LTS and Hyprland 0.53.3 (hyprlang) are the current targets. Do not assume current upstream syntax is compatible.
 - Preserve GNOME/GDM, working Intel/NVIDIA PRIME on-demand setup, original local Hyprland config, touchpad and multimedia controls. No driver, kernel, firmware, boot, system-wide input, or login-manager changes without explicit approval.
-- Prefer Ubuntu repositories and documented upstream sources. Never execute unreviewed remote scripts. Privileged package installation is separate from ordinary configuration deployment.
+- Use software from official Ubuntu repositories. PPAs, source builds, external package repositories and replacement desktop frameworks require explicit owner approval; do not introduce workarounds merely for aesthetics. Never execute unreviewed remote scripts. Privileged package installation is separate from ordinary configuration deployment.
 - No passwords, tokens, certificates, VPN files, user-specific secrets, raw system logs or full home-directory dumps in Git. Do not commit proprietary/reference images without permission. Do not change repository visibility.
 - No direct edits to generated config; modify the tracked modules. Do not add application directories, frameworks, generators or dependencies without a concrete need.
 - Preserve the pull/apply and rollback workflow. New managed files require explicit ownership, destination, backup, failure recovery and tests. Never use broad destructive sync commands.

@@ -1,24 +1,25 @@
 # Current status — 2026-12-03
 
-Milestone: owner reports manual locking works; Phase 03 attended glass/blur trial implemented, idle testing still outstanding. Phase 02 configuration verified, manual acceptance incomplete. Latest state is described here; use Git history for exact commit IDs.
+Phase 03 revised lock screen committed; owner acceptance pending.
 
-| Work item | State | Evidence / next action |
+| Item | State | Evidence / next action |
 |---|---|---|
-| 00 Architecture and AI instructions | Implemented | Docs and agent rules added |
-| 01 Ubuntu + Hyprland foundation | Accepted | User ran 0.53.3, DRM, eDP-1 1920x1200@165, explicit sync supported, original configerrors empty |
-| 02 Dwindle, click focus, 125%, workspaces, shortcuts | Applied; configuration verified, manual acceptance pending | Owner ran check.sh at 7f15bc2: no configerrors, 165 Hz, 1.25 scale, dwindle, follow_mouse=0, 10 persistent workspaces; workspace 1 still named 1, others named correctly |
-| 02 pt-BR keyboard | Applied; configuration verified, manual acceptance pending | br and empty/default variant observed; actual typing remains to test |
-| Deployment scripts | Mock-tested; apply observed on laptop | Isolated Bash fixture: syntax, version refusal, diagnostic, unmanaged-file and symlink refusal, first apply/backup, repeat apply, error rollback, invalid rollback target, offline restore |
-| 03 Lock/idle | Manual locking reported working; idle not tested | Owner confirmed lock works on the Phase 03 baseline, but wrong-password, privacy, recovery, suspend and lid results are not separately confirmed. Glass trial committed; test Super+Shift+L. |
-| 04+ Visual customization | Undecided | See DESIGN.md and ROADMAP.md |
+| 00 Project architecture | Implemented | Agent rules and docs in repository |
+| 01 Ubuntu/Hyprland foundation | Accepted | Hyprland 0.53.3, 1920x1200@165, DRM, explicit sync supported |
+| 02 Window behavior | Configuration verified; manual acceptance pending | 7f15bc2 check.sh: scale 1.25, dwindle, follow_mouse=0, br, 10 persistent workspaces; workspace 1 label was still numeric |
+| 03 Manual locking | Owner reported working before redesign | Previous visual trial manually launched: resources 7ms, session lock and PAM authentication logged; keyboard shortcut did not work and owner rejected appearance |
+| 03 Revised lock design | Implemented; acceptance pending | Inset reference geometry, local Pikachu wallpaper and localized blur; native manual crossfade and immediate fallback. Exact ordered desktop blur unavailable |
+| 03 Idle policy | Configured; untested | Foreground only; no autostart; balanced dim/lock/DPMS/battery suspend |
+| Weather | Placeholder | Provider and location undecided |
+| 04+ Visual identity | Pending | See DESIGN.md and ROADMAP.md |
 
-## Evidence and limitations
-The first commit was inspected against Hyprland 0.53 documentation: Dwindle options, follow_mouse, workspace persistence/defaultName, keybind format. The exact existing local hyprland.conf has not been supplied; unbind case, active workspace names, effective overrides and keyboard mappings require testing on device. No actual compositor ran in the automated test environment. Package versions not reported by the owner are unknown. The active rendering GPU has not been confirmed. 125% scale was verified by owner on 7f15bc2. Owner checkout is ~/Workspace/rice-ubuntu-1; scripts are location-independent. Phase 02 manual shortcuts, typing, click focus and recovery tests are not yet confirmed.
+## Evidence and remaining checks
+
+The owner explicitly rejected third-party repositories/source-build workarounds for this locker. Retain Hyprlock 0.9.2 and Hypridle 0.1.7; one additional official Ubuntu dependency python3-pil renders the wallpaper. No package installation or actual laptop rendering was performed by the agent. The image renderer was tested locally using a synthetic fixture (geometry, rounded corner, sharp exterior, blur, deterministic output and missing-file fallback). The owner's actual wallpaper is not accessible to the agent. All 12 mocked deployment checks passed with the exact apply/common/rollback/check and test scripts, using a minimal configuration fixture with both bindings and lock template tokens (not the complete real configuration). They cover first apply, content-addressed wallpaper reuse, protected files, rejection, simulated config errors and rollback. Actual live deployment/Hyprlock/PAM/idle tests remain pending. Do not mark acceptance until confirmed by the owner.
 
 ## Next actions
-1. Pull/apply from ~/Workspace/rice-ubuntu-1. Try Super+Shift+L on a non-sensitive workspace and check the native blur crossfade, rounded frosted glass sidebar, solid right pane and authentication. Super+L retains the immediate quick-lock baseline.
-2. Confirm trial privacy and response time before considering promotion to the default manual shortcut; actual lock acquisition can take up to two seconds while Hyprlock gathers resources. No artificial delay or grace period is added. Exact sequential blur-radius and independent widget animations remain unsupported in 0.9.2.
-3. Test the balanced idle policy in a foreground trial, including dim/restore, inhibitor, lock, DPMS, battery/AC, wake and lid behavior. No permanent autostart yet; do not leave this session unattended until accepted.
-4. Finish Phase 02 manual checks, then record acceptance. Weather source/location and final palette/artwork remain undecided.
 
-This change was reviewed against tagged Hyprlock v0.9.2 source (Background, Renderer, AsyncResourceGatherer and hyprlock.cpp). Added profile and deployment test assertions have not been executed in the target environment; actual rendering/authentication and idle tests are outstanding. No new dependencies or system-wide changes.
+1. Install python3-pil through APT, pull/apply, and try the normal Super+L animated locker and immediate fallback. Test the visual proportions, actual wallpaper, native transitions and wrong/correct password.
+2. Finish Phase 02 outstanding manual tests.
+3. Test idle policy in a foreground terminal after manual locking is confirmed. Validate wake/lid/AC/battery/inhibitor behavior before enabling autostart. Do not leave an unvalidated session unattended.
+4. Choose weather provider/location and later global visual identity. Exact staged animation remains deferred unless a supported native option becomes available.

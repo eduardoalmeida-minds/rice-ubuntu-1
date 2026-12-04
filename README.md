@@ -21,7 +21,7 @@ Run apply from a terminal inside Hyprland. No root privileges, package installs,
 ## Phase 03 prerequisites
 
 ```bash
-sudo apt install hyprlock hypridle brightnessctl playerctl
+sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil
 ```
 
 Read [session security](docs/SESSION_SECURITY.md) before first lock and idle trial. Apply will refuse missing or incompatible dependencies. No automatic idle startup yet; test PAM first.
@@ -39,6 +39,7 @@ To download without applying: `git pull --ff-only`.
 
 ```bash
 bash scripts/check.sh
+python3 tests/lock_background.py
 bash tests/deployment.sh
 ```
 
@@ -51,7 +52,7 @@ cd ~/Workspace/rice-ubuntu-1
 bash scripts/rollback.sh
 ```
 
-Rollback restores the main config and managed overlay from the most recent apply snapshot. If the desktop is unusable, press Ctrl+Alt+F3, log in, run the same rollback command, then return to Hyprland or log into Ubuntu/GNOME. Backups are in `$XDG_STATE_HOME/rice-ubuntu-1/backups` (default `~/.local/state/rice-ubuntu-1/backups`), never in Git. You may pass an earlier snapshot directory name to rollback. A snapshot captures the pre-apply state; repeated rollback without selecting a different snapshot restores the same state.
+Rollback restores the main config, managed overlay and session configuration files from the most recent apply snapshot. If the desktop is unusable, press Ctrl+Alt+F3, log in, run the same rollback command, then return to Hyprland or log into Ubuntu/GNOME. Backups are in `$XDG_STATE_HOME/rice-ubuntu-1/backups` (default `~/.local/state/rice-ubuntu-1/backups`), never in Git. You may pass an earlier snapshot directory name to rollback. A snapshot captures the pre-apply state; repeated rollback without selecting a different snapshot restores the same state.
 
 ## Scope
 
@@ -65,6 +66,6 @@ Rollback restores the main config and managed overlay from the most recent apply
 
 See [troubleshooting](docs/TROUBLESHOOTING.md) for recovery and [changelog](CHANGELOG.md) for history.
 
-## Lock-screen visual trial
+## Lock screen
 
-Super+L is the immediate manual lock. Super+Shift+L is an attended experimental native blur/fade lock with a frosted sidebar and solid artwork pane. Test only from a non-sensitive workspace; the native screencopy may take up to two seconds before locking. See [session security](docs/SESSION_SECURITY.md#attended-frosted-glass-trial) for limitations and tests. Idle autostart remains disabled.
+Super+L starts the redesigned manual lock with native fades. Super+Shift+L (or the direct quick-lock wrapper command) is the immediate fallback. The full-screen background is generated locally from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg with an inset rounded frosted module. Rerun apply after changing the image. Generated images remain in private state/assets for rollback. The manual native fade can briefly show the previous desktop and resource gathering may take up to two seconds; use the quick lock when privacy is important. Exact independently timed blur/fade is not supported by Hyprlock 0.9.2. See [session security](docs/SESSION_SECURITY.md#revised-wallpaper-design-and-manual-animations). Idle autostart remains disabled.

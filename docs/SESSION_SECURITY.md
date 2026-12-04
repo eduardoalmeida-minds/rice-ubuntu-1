@@ -5,7 +5,7 @@
 From Ubuntu/Hyprland, install reviewed packages from Ubuntu repositories:
 
 ```bash
-sudo apt install hyprlock hypridle brightnessctl playerctl
+sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil
 cd ~/Workspace/rice-ubuntu-1
 git pull --ff-only
 bash scripts/apply.sh
@@ -30,7 +30,7 @@ Stop it with Ctrl+C when finished (after unlocking). A normal login does not sta
 
 ## Appearance and data
 
-- Left 30% rounded translucent panel, opaque solid background, native manual fade; automatic/sleep lock uses no fade-in. True staged blur/unblur and animated image not implemented. No desktop screenshot.
+- Inset rounded wallpaper-based glass panel. Localized blur is prepared once at apply; no desktop capture is used as the persistent lock background. Automatic/sleep and fallback lock skip animations. Manual mode uses native desktop-to-wallpaper fades. True staged blur/unblur and animated image not implemented.
 - Local ~/.face (PNG/JPEG/WebP) if present at apply; otherwise generic avatar. The profile image is private and not copied into Git.
 - Date uses English abbreviations and correct ordinal suffix. Clock is 24h. Battery reads sysfs.
 - Weather is an offline placeholder until provider/location are approved. Cache path is `$XDG_CACHE_HOME/rice-ubuntu-1/weather` (default ~/.cache/rice-ubuntu-1/weather); planned writer format `23|cloudy` with clear/cloudy/rain/snow/fog/storm. No provider, automatic fetch, stale-data policy or location has been chosen. The initial reader is not a live weather service.
@@ -46,6 +46,18 @@ Upstream implementation checked against:
 - https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/main.cpp
 - https://github.com/hyprwm/hypridle/blob/v0.1.7/src/config/ConfigManager.cpp
 
-## Attended frosted-glass trial
+## Revised wallpaper design and manual animations
 
-After pulling/applying this change, **Super+Shift+L** starts the experimental visual profile using the real ext-session-lock/PAM locker, no grace period. Super+L remains the known immediate lock and automatic mode is unchanged. Save work and start from a workspace containing no sensitive content. The trial uses native background:path=screenshot and GPU blur; a dark tint and border produce the frosted glass sidebar, the right pane remains opaque solid color. No screenshot is saved by the scripts. The native screenshot can reveal broad shapes/colors even after blur, so do not assume it protects confidential content. During the transition the original snapshot can briefly be visible. Hyprlock must acquire screenshot/resources before taking the session lock when immediate_render is disabled (tagged source limits the resource wait to 2 seconds); wait for the lock to appear before leaving. This is why it is a separate attended trial rather than the default/security path. If capture fails, the native solid fallback is used. Native opacity crossfade is not progressive blur radius and does not sequence the independent widgets. Test correctness, smoothness, absence of readable sensitive content and wrong/correct password before considering default promotion. Idle is not affected. Relevant tagged source: https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/renderer/widgets/Background.cpp and https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/core/hyprlock.cpp.
+The normal Super+L shortcut launches the redesigned animated lock. Super+Shift+L is the immediate fallback. If the Shift shortcut still does not work, invoke it directly with:
+
+```bash
+bash ~/.config/hypr/rice-ubuntu-1-session.sh quick-lock
+```
+
+To debug the normal manual shortcut, run the wrapper directly in a terminal or inspect the private runtime log at $XDG_RUNTIME_DIR/rice-ubuntu-1-lock.log (shortcut launches). Do not share passwords or private log contents.
+
+The full-screen wallpaper comes from ~/Pictures/Wallpapers/pikachu_wallpaper.jpg and is not copied into Git. The renderer prepares an opaque composited image with the localized blurred, tinted and rounded panel; missing/invalid wallpaper uses a solid fallback. Change the source file and rerun apply to regenerate. The generated image is content-addressed in the private state assets directory; keep it for rollback.
+
+Native 700ms fade-in and 500ms fade-out crossfade the captured desktop and wallpaper plus UI on one shared opacity timeline. Exact blur-first sequencing is unavailable in Hyprlock 0.9.2. The manual mode may acquire resources for up to two seconds before locking; no artificial delay or grace period is added. Test while attended and on a non-sensitive workspace, since native fades can reveal the previous screen. Quick and automatic paths avoid animation and use immediate render. No fake lock or authentication changes.
+
+Test the layout at 1920x1200/125%, wrong/correct password, transition in both directions, the immediate fallback and idle separately. The first rejected visual trial remains historical only. Idle is still not autostarted. Native implementation details: https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/renderer/widgets/Background.cpp and https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/renderer/Renderer.cpp .

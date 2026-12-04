@@ -25,13 +25,14 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Brightness control | brightnessctl 0.5.1-3.1build1 candidate | Install/test pending | Idle dim/restore |
 | Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS playback-only labels |
 | Weather | Local cache; provider/location undecided | Unavailable until configured | No lock-time network calls |
-| Advanced lock UI | Quickshell (research candidate only) | Not selected | Future investigation |
+| Lock wallpaper compositor | Python 3 + Ubuntu python3-pil | Implemented; install/acceptance pending | scripts/render-lock-background.py; local state/assets |
+| Advanced lock UI | Quickshell | Rejected for current project | Not available in owner's official APT sources |
 | Widgets, music, screenshot, clipboard, theme/fonts/icons | Undecided | Not managed | Future |
 
 ## Deployment dependencies
 - Git for fetching; gh optional for private-repository authentication (SSH also works).
-- Bash, coreutils (cp, mv, mktemp, date, etc.), grep, flock (util-linux), hyprctl.
+- Bash, coreutils (cp, mv, mktemp, date, sha256sum, etc.), grep, flock (util-linux), hyprctl.
 - Kitty for terminal binding. Firefox/Nautilus bindings require those executables.
-- No npm, Python, Docker, custom framework, or additional packages needed for the current scripts.
+- Python 3 and python3-pil from the official Ubuntu repositories are used only to generate the lock wallpaper during apply. No npm, Docker, or custom UI framework.
 - Version-match references: https://wiki.hypr.land/0.53.0/configuring/variables/, https://wiki.hypr.land/0.53.0/configuring/workspace-rules/, https://wiki.hypr.land/0.53.0/configuring/binds/, https://wiki.hypr.land/0.53.0/configuring/dwindle-layout/.
 - XKB: the installed symbols file (normally /usr/share/X11/xkb/symbols/br) defines the default Brazilian ABNT2 symbols. See https://xkeyboard-config.freedesktop.org/doc/symbols/.

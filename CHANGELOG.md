@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Redesign lock screen from floating glass reference
+
+- Replace the rejected screenshot-based panel with full-screen local Pikachu wallpaper and sharply bounded inset rounded glass. Render locally using official Ubuntu python3-pil; preserve immutable content-addressed images for rollback.
+- Use the normal Super+L for native manual fades, with immediate quick/automatic profile retained; exact ordered blur remains unsupported, no third-party locker or artificial delay.
+- Fix malformed previous deployment test section, add actual image-rendering tests, update architecture, user decisions, acceptance checklist and status. Renderer fixture tests and all 12 mocked deployment checks with a minimal configuration fixture passed; laptop validation remains pending.
+
+
 ## 2026-12-03 — Attended frosted-glass and fade trial
 
 - Preserve working immediate manual and automatic lock profiles; add Super+Shift+L for a real-lock visual trial with native blurred screenshot, tinted sidebar, right solid pane and 800ms native crossfades.

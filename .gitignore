@@ -13,3 +13,7 @@
 backups/
 .local/
 .DS_Store
+
+# Python renderer/test bytecode
+__pycache__/
+*.py[cod]

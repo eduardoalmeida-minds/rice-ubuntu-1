@@ -9,6 +9,8 @@ mkdir -p "$tmp/repo" "$tmp/bin" "$tmp/home" "$tmp/config/hypr" "$tmp/state"
 cp -R "$repo/scripts" "$repo/config" "$tmp/repo/"
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state"
 export HYPRLAND_INSTANCE_SIGNATURE=mock PATH="$tmp/bin:$PATH"
+mkdir -p "$HOME/Pictures/Wallpapers"
+python3 -c 'from PIL import Image; import sys; Image.new("RGB", (320, 200), "steelblue").save(sys.argv[1])' "$HOME/Pictures/Wallpapers/pikachu_wallpaper.jpg"
 main="$XDG_CONFIG_HOME/hypr/hyprland.conf"
 overlay="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1.conf"
 state="$XDG_STATE_HOME/rice-ubuntu-1"
@@ -80,161 +82,27 @@ grep -Fq 'bind = SUPER, L, exec,' "$overlay"
 grep -Fq 'bind = SUPER SHIFT, L, exec,' "$overlay"
 quick="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock.conf"
 visual="$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-visual.conf"
-grep -Eq '^[[:space:]]*path = screenshot
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$visual"
-! grep -Eq '^[[:space:]]*path = screenshot
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$quick"
-grep -Eq '^[[:space:]]*immediate_render = false
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$visual"
-grep -Eq '^[[:space:]]*immediate_render = true
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$quick"
-grep -Eq '^[[:space:]]*blur_passes = 4
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$visual"
-grep -Eq '^[[:space:]]*size = 69%, 100%
-pass 'first apply, session templates and backup'
-bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-[[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
-printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
-reject bash "$apply"
-cmp "$tmp/managed-main" "$main"
-cmp "$tmp/managed-overlay" "$overlay"
-rm "$tmp/repo/config/hypr/conf/99-test.conf"
-for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'failed reload validation restores previous config'
-reject bash "$rollback" '../invalid'
-pass 'invalid rollback target rejected'
-env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
-cmp "$tmp/original" "$main"
-[[ ! -e "$overlay" ]]
-for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
-printf '\nAll deployment tests passed.\n'
- "$visual"
+bg="$(sed -n 's/^    path = .*\/lock-/lock-/p' "$visual" | head -n 1)"
+[[ "$bg" =~ ^lock-[a-f0-9]{64}\.png$ ]]
+[[ -f "$state/assets/$bg" ]]
+grep -Fxq "    path = $state/assets/$bg" "$quick"
+grep -Fxq "    path = $state/assets/$bg" "$visual"
+grep -Fxq '    immediate_render = false' "$visual"
+grep -Fxq '    immediate_render = true' "$quick"
+grep -Fxq '    enabled = true' "$visual"
+grep -Fxq '    enabled = false' "$quick"
 for f in "${session_files[@]}"; do
     if grep -Eq '@[A-Z_]+@' "$XDG_CONFIG_HOME/hypr/$f"; then echo "Unresolved token: $f" >&2; exit 1; fi
 done
-pass 'quick and visual profiles have distinct backgrounds and timing'
+pass 'both profiles reference the same immutable wallpaper asset'
 pass 'first apply, session templates and backup'
 bash "$apply"
 cmp "$tmp/managed-main" "$main"
 cmp "$tmp/managed-overlay" "$overlay"
 [[ "$(grep -Fc '# rice-ubuntu-1: managed source' "$main")" == 1 ]]
 for f in "${session_files[@]}"; do cmp "$XDG_CONFIG_HOME/hypr/$f" "$tmp/$f"; done
-pass 'repeat apply is idempotent for config files'
+[[ "$(find "$state/assets" -maxdepth 1 -type f -name 'lock-*.png' | wc -l)" == 1 ]]
+pass 'repeat apply is idempotent for config files and reuses the image'
 printf '\n# MOCK_INVALID\n' > "$tmp/repo/config/hypr/conf/99-test.conf"
 reject bash "$apply"
 cmp "$tmp/managed-main" "$main"
@@ -248,5 +116,6 @@ env -u HYPRLAND_INSTANCE_SIGNATURE bash "$rollback" "$first"
 cmp "$tmp/original" "$main"
 [[ ! -e "$overlay" ]]
 for f in "${session_files[@]}"; do [[ ! -e "$XDG_CONFIG_HOME/hypr/$f" ]]; done
-pass 'offline rollback restores original config and removes managed session files'
+[[ -f "$state/assets/$bg" ]]
+pass 'offline rollback restores original config and retains immutable image for other snapshots'
 printf '\nAll deployment tests passed.\n'
