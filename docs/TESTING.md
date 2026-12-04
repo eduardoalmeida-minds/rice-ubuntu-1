@@ -77,3 +77,7 @@ Run `python3 tests/weather.py` (no live HTTP), followed by `bash tests/deploymen
 ### Avatar spacing
 
 Deployment assertions cover the fallback silhouette/frame and an optional local .face photo in both generated profiles. On device, confirm the picture sits visibly closer to the username than to the city/weather, with no overlap. Other widgets must remain unchanged.
+
+### Logind brightness correction
+
+Run `python3 tests/brightness.py` for fake sysfs and mocked D-Bus tests. Deployment assertions verify the managed helper and both idle callbacks, with all four timeouts unchanged. On the laptop stop Hypridle, apply, use the direct dim/restore command in SESSION_SECURITY.md from a moderate brightness, and confirm it returns to exactly the prior level rather than 100%. Restart foreground Hypridle, wait 120s without activity, and verify dim and restore upon mouse movement. Also verify an already-low brightness is not raised. Owner already reports the other idle actions work; confirm the remaining AC/battery, wake authentication, lid and inhibitor cases before enabling autostart. The full updated deployment suite has not been run for this commit.

@@ -35,8 +35,9 @@ printf '#!/bin/bash\necho Hyprlock version v0.9.2\n' > "$tmp/bin/hyprlock"
 printf '#!/bin/bash\necho hypridle v0.1.7\n' > "$tmp/bin/hypridle"
 printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/brightnessctl"
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/playerctl"
-chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml)
+printf '#!/bin/bash\nexit 99\n' > "$tmp/bin/busctl"
+chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl}
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -121,6 +122,11 @@ grep -Fq 'rice-ubuntu-1-weather.py location' "$visual"
 [[ ! -e "$XDG_CACHE_HOME/rice-ubuntu-1/weather-v1.json" ]]
 pass 'weather deployment, worker dispatch and offline read'
 pass 'both profiles reference the same immutable wallpaper asset'
+idle="$XDG_CONFIG_HOME/hypr/hypridle.conf"
+grep -Fxq "    on-timeout = python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-brightness.py dim" "$idle"
+grep -Fxq "    on-resume = python3 $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-brightness.py restore" "$idle"
+for seconds in 120 300 480 900; do grep -Fxq "    timeout = $seconds" "$idle"; done
+pass 'logind brightness callbacks deployed; idle timings preserved'
 pass 'first apply, session templates and backup'
 bash "$apply"
 cmp "$tmp/managed-main" "$main"

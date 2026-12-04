@@ -22,7 +22,7 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Bar/dock, wallpaper, notifications, launcher | Undecided | Not managed | Future |
 | Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
 | Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Foreground trial config; install/test pending | hypridle.conf |
-| Brightness control | brightnessctl 0.5.1-3.1build1 candidate | Install/test pending | Idle dim/restore |
+| Brightness control | systemd-logind SetBrightness via existing busctl; brightnessctl retained for read-only/legacy use | Direct logind API confirmed; helper retest pending | intel_backlight, managed rice-ubuntu-1-brightness.py |
 | Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS rounded card, local art, title/artist, read-only progress and native clickable controls (playing/paused) |
 | Weather | Open-Meteo public noncommercial API, Miami, Florida | Owner reports working; city-only label retest pending | Python standard library; manual TOML and private cache; Hyprland session worker |
 | Lock wallpaper compositor | Python 3 + Ubuntu python3-pil | Implemented; install/acceptance pending | scripts/render-lock-background.py; local state/assets |
@@ -40,3 +40,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - The battery indicator uses the existing Python/Pillow widget renderer and Linux sysfs; no additional dependencies or icon fonts.
 
 - Weather uses the existing Ubuntu Python 3 standard library (tomllib, urllib, JSON, fcntl); no additional packages or SDK.
+
+- Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.

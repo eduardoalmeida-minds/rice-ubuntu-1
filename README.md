@@ -42,6 +42,7 @@ bash scripts/check.sh
 python3 tests/lock_background.py
 python3 tests/lock_media.py
 python3 tests/weather.py
+python3 tests/brightness.py
 bash tests/deployment.sh
 ```
 
@@ -77,3 +78,5 @@ The lock screen now includes a local player card which stays present when playba
 ## Weather
 
 Miami, Florida is the manually configured city. The separate Hyprland worker refreshes Open-Meteo data; the lock screen reads the local cache only. No automatic location detection or extra package. Change city and coordinates together in the tracked location TOML, then apply. See [weather integration](docs/WEATHER.md) for controls, attribution and offline behavior.
+
+Idle dimming uses the existing systemd-logind SetBrightness API on the confirmed intel_backlight device. No sudo, permissions or driver changes. See SESSION_SECURITY.md for the quick dim/restore test and restarting the foreground Hypridle trial.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Fix idle backlight permissions via logind
+
+- Owner confirms idle lock, DPMS and suspend work; brightnessctl direct write is denied, but native logind brightness commands succeed.
+- Replace the dim/restore callback with a private-state helper using the existing busctl session API on intel_backlight. Preserve exact prior brightness and manual changes; no additional privileges or packages.
+- Preserve all timings/inhibitors and foreground-only trial. Offline helper tests passed; full deployment and live dim/restore still require verification.
+
+
 ## 2026-12-04 — Tighten profile picture spacing
 
 - Move all avatar layers downward by four percentage points, closer to username and farther from weather; keep every other widget fixed.

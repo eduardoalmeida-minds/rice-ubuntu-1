@@ -39,7 +39,7 @@ Stop it with Ctrl+C when finished (after unlocking). A normal login does not sta
 
 ## Recovery and testing
 
-Stop the foreground idle process before applying or rolling back. If the trial has left brightness dimmed, use `brightnessctl -c backlight -r` after unlocking. Rollback restores the main config, overlay and session files from the selected snapshot; it does not uninstall packages or restore runtime state. See TESTING.md.
+Stop the foreground idle process before applying or rolling back. If the trial has left brightness dimmed, use `python3 ~/.config/hypr/rice-ubuntu-1-brightness.py restore` after unlocking and before applying/rolling back. Rollback restores the main config, overlay and session files from the selected snapshot; it does not uninstall packages or restore runtime state. See TESTING.md.
 
 Upstream implementation checked against:
 - https://github.com/hyprwm/hyprlock/blob/v0.9.2/src/config/ConfigManager.cpp
@@ -78,3 +78,16 @@ Test Firefox YouTube: play, lock, pause, wait for play icon and retained card, r
 ## Weather integration
 
 The two weather labels do not access the network or participate in authentication. A separate bounded user-session worker uses only explicitly selected city coordinates. Miami, Florida is the initial selection; no automatic location. See WEATHER.md. This does not start hypridle or change suspension/locking policy.
+
+## Idle brightness correction
+
+The laptop has one intel_backlight device, maximum 19200. brightnessctl reads it but cannot write it as the user. Direct logind Session.SetBrightness calls succeeded without sudo. The new 120s listener uses the managed Python helper, with private per-session saved brightness and read-only sysfs. The helper uses the maximum dynamically, avoids increasing a level already at/below 10%, and restores the exact original level unless changed manually. Do not add group membership or alter device permissions. Test from Hyprland after apply, with Hypridle stopped:
+
+```bash
+python3 ~/.config/hypr/rice-ubuntu-1-brightness.py dim && {
+    sleep 5
+    python3 ~/.config/hypr/rice-ubuntu-1-brightness.py restore
+}
+```
+
+If interrupted, run the restore command separately. If needed, the owner-confirmed emergency manual command is `busctl --system call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight intel_backlight 19200` (100% on this laptop). No normal operation requires root. Restart Hypridle in the foreground and test 120 seconds of inactivity, then move the mouse and verify restoration. No changes to other timers or inhibitors; permanent autostart remains pending.

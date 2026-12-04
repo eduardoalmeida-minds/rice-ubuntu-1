@@ -57,3 +57,7 @@ If media card does not appear, check `playerctl -l` and `playerctl status` while
 ### Weather unavailable
 
 See WEATHER.md. Check the deployed helper's status, then force one refresh if needed. If offline, the last valid matching-city data remains usable until expiry. If the manual city changes, the old city's cache is deliberately hidden. Do not use automatic IP/location detection as a fallback. Check the worker after login or start it manually using the documented dispatcher command. Locking and unlocking are independent of this widget.
+
+### Idle dimming fails with permission denied
+
+The owner confirmed brightnessctl cannot write intel_backlight, but busctl logind SetBrightness works. Use the deployed brightness helper's dim/restore commands (SESSION_SECURITY.md), not sudo, chmod or group/driver changes. Check `pgrep -ax hypridle` and the foreground logs, and run scripts/check.sh for read-only backlight status. If restoring fails, the helper preserves its state for retry. An already-low level is deliberately unchanged. Stop the foreground trial before deployment; restore a dimmed display first. If the daemon is not running none of the idle rules fire.

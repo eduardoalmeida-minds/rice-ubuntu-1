@@ -102,3 +102,7 @@ Owner reports that the weather integration appears to work and explicitly reques
 ## Phase 03 — Avatar spacing
 
 Owner requests the profile picture be closer to the username than to the weather. Move only the avatar (including photo, circular frame and fallback icon) downward to +2.5% vertical center offset; leave other widgets and size unchanged. Exact offset is an implementation choice pending visual acceptance.
+
+## Phase 03 — Idle dimming implementation
+
+Keep the approved 120/300/480/900-second policy, including inhibitors and battery-only inactivity suspend. Replace only the failed direct brightnessctl backlight writes with the owner-verified systemd-logind Session.SetBrightness API for intel_backlight. Read maximum dynamically and dim to 10% (or leave an already lower level unchanged); restore the exact original value unless manually changed. No extra privileges, packages, driver or system policy changes. Keep foreground testing before enabling autostart.

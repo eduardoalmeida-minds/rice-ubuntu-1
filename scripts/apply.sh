@@ -6,6 +6,7 @@ live_session || die 'Run apply.sh from a terminal inside your running Hyprland s
 version="$(hyprctl version)"
 [[ "$version" == *"Hyprland 0.53.3"* ]] || die 'This initial config targets Hyprland 0.53.3. Review compatibility before upgrading.'
 # Version-specific session components; no sudo or package installs here.
+command -v busctl >/dev/null || die 'Expected systemd busctl for session brightness control.'
 for cmd in hyprlock hypridle brightnessctl playerctl python3 sha256sum; do
     command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install hyprlock hypridle brightnessctl playerctl python3-pil'
 done
