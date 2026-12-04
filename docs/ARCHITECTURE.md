@@ -55,3 +55,7 @@ Possible component roles: compositor, status bar, wallpaper service, notificatio
 
 ## Workflow
 Owner chooses -> agent records decision -> implements approved change -> tests isolated mechanics -> commits to GitHub -> owner pulls/applies -> laptop acceptance -> status updated. See AGENTS.md and TESTING.md.
+
+## Phase 03 extension (implemented, acceptance pending)
+
+config/hypr/session contains the lock, idle and widget templates. apply renders @CONFIG_DIR@ and optional @PROFILE@ into fixed managed destinations in the existing Hyprland config directory. The overlay adds a manual Super+L shortcut (50-session-security.conf). A named lock config avoids touching default hyprlock.conf. The standard hypridle.conf path is used for compatibility with 0.1.7; an existing unmarked file or symlink is refused. Both snapshot and restore cover all four session files; legacy snapshots without them remove only known project-owned paths. No daemon starts on apply. An active hypridle trial must be stopped before apply/rollback. Hypridle is tested in the foreground before enabling any future startup mechanism. Runtime widgets use local data and fixed commands; no credentials or profile images are copied into Git. See SESSION_SECURITY.md.

@@ -49,7 +49,7 @@ Workspace 7 is provisionally reserved for files; 8-10 are miscellaneous. All ten
 | Super+left/right mouse drag | Move/resize |
 | Super+Shift+Escape | Exit Hyprland |
 | Super+Space | Reserved: launcher |
-| Super+L | Lock screen (approved; implementation pending) |
+| Super+L | Lock screen (manual lock implemented, pending acceptance) |
 | Super+Shift+S | Reserved: selection screenshot |
 
 Original Super+C (close) and Super+M (exit) are intentionally retired. Other original bindings not explicitly overridden are preserved.
@@ -63,9 +63,9 @@ Persistent workspace labels, Files workspace 7, Kitty, Firefox and Nautilus bind
 - Hyprlock and Hypridle are selected for the initial implementation. Use system password authentication via PAM, no passwordless grace period, and no fingerprint authentication initially.
 - Balanced policy: dim at 120 seconds, lock at 300 seconds, display off at 480 seconds, suspend after 900 seconds on battery only. No automatic inactivity suspension on AC. Respect media/idle inhibitors. Restore brightness/display on activity; lock before sleep and require authentication on wake. Lid closure should lock; inspect existing logind behavior before changing it. No system-wide changes without explicit approval.
 - Super+L manually locks. Do not display notifications, readable open application content, or password characters on the locked screen. Security takes priority over animations; do not postpone locking to animate.
-- Owner wants a split composition: information/widgets and password on one side, artwork on the other. Clock and weather are requested; exact side, typography, colors, artwork, location/provider and additional widgets remain open.
+- Confirmed layout: left 30% sidebar, transparent glass with rounded corners; right artwork area solid color for now. Large digital 24-hour clock; date directly below in English weekday, abbreviated month, ordinal day, year (e.g. Wednesday, Jan. 1st 2026 as a format example). Temperature, weather icon and conditions; battery on sidebar; no keyboard-layout widget. Profile picture above username and password; media controls below everything only during playback. Weather provider/location, profile photo, palette and final fonts remain open.
 - Future goal: animated artwork if practical, blur desktop then fade in artwork/widgets when locking, reverse after successful authentication when unlocking. Treat exact staged transitions as a desired capability, not a guarantee in Hyprlock 0.9.2. Investigate Quickshell as a future option only; no migration approved.
-- A static image and supported fades are an acceptable proposed initial technical baseline, pending implementation and testing; do not silently substitute this for the complete animation goal.
+- Initial baseline: opaque provisional solid background, translucent rounded panel (glass look, not live blur), local profile image if present or generic silhouette, native manual fades. Automatic lock disables fade-in. Idle activation remains a manual foreground trial after PAM acceptance; permanent autostart and final sleep/lid validation are pending.
 
 ## Deferred decisions
 

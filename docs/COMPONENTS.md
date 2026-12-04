@@ -20,9 +20,11 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 | Desktop portal | xdg-desktop-portal-hyprland | Installation requested; runtime not tested | Outside current overlay |
 | Network/audio | NetworkManager/PipeWire retained if present | Not managed | Outside project |
 | Bar/dock, wallpaper, notifications, launcher | Undecided | Not managed | Future |
-| Screen locker | Hyprlock (Ubuntu candidate 0.9.2, confirm locally) | Approved, not implemented | Planned hyprlock.conf |
-| Idle manager | Hypridle (Ubuntu candidate 0.1.7, confirm locally) | Approved, not implemented | Planned hypridle.conf |
-| Brightness control | brightnessctl (proposed dependency; confirm locally) | Not implemented | Planned idle dim/restore |
+| Screen locker | Hyprlock (Ubuntu candidate 0.9.2-1build4, confirmed) | Implemented; install/test pending | rice-ubuntu-1-lock.conf |
+| Idle manager | Hypridle (Ubuntu candidate 0.1.7-2, confirmed) | Foreground trial config; install/test pending | hypridle.conf |
+| Brightness control | brightnessctl 0.5.1-3.1build1 candidate | Install/test pending | Idle dim/restore |
+| Media controls | playerctl (version not confirmed) | Install/test pending | MPRIS playback-only labels |
+| Weather | Local cache; provider/location undecided | Unavailable until configured | No lock-time network calls |
 | Advanced lock UI | Quickshell (research candidate only) | Not selected | Future investigation |
 | Widgets, music, screenshot, clipboard, theme/fonts/icons | Undecided | Not managed | Future |
 

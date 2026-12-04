@@ -12,14 +12,17 @@ else
     printf 'Not a Git working tree.\n'
 fi
 printf '\n=== Required commands ===\n'
-for cmd in bash git flock hyprctl kitty; do
+for cmd in bash git flock hyprctl kitty hyprlock hypridle brightnessctl playerctl; do
     if command -v "$cmd" >/dev/null; then printf '%s: present\n' "$cmd"; else printf '%s: missing\n' "$cmd"; fi
 done
 printf '\n=== Managed files ===\n'
-for f in hyprland.conf rice-ubuntu-1.conf; do
+for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi
+printf '\n=== Session security ===\n'
+if pgrep -u "$UID" -x hypridle >/dev/null; then echo 'hypridle: running'; else echo 'hypridle: not running (manual trial only)'; fi
+[[ ! -r /etc/pam.d/hyprlock ]] || echo 'Hyprlock PAM service: present'
 printf '\n=== Hyprland ===\n'
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null && hyprctl monitors >/dev/null 2>&1; then
     for query in version configerrors monitors 'getoption general:layout' 'getoption input:follow_mouse' 'getoption input:kb_layout' 'getoption input:kb_variant' workspaces; do

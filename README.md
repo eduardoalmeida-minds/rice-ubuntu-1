@@ -11,17 +11,25 @@ For AI coding agents, [AGENTS.md](AGENTS.md) is mandatory. Read [architecture](d
 If needed, install Git and GitHub CLI with `sudo apt install git gh`, then authenticate using `gh auth login` and `gh auth setup-git` (or use an existing SSH configuration).
 
 ```bash
-git clone https://github.com/eduardoalmeida-minds/rice-ubuntu-1.git ~/rice-ubuntu-1
-cd ~/rice-ubuntu-1
+git clone https://github.com/eduardoalmeida-minds/rice-ubuntu-1.git ~/Workspace/rice-ubuntu-1
+cd ~/Workspace/rice-ubuntu-1
 bash scripts/apply.sh
 ```
 
 Run apply from a terminal inside Hyprland. No root privileges, package installs, driver changes, or network downloads are performed by the scripts. Review changes before applying.
 
+## Phase 03 prerequisites
+
+```bash
+sudo apt install hyprlock hypridle brightnessctl playerctl
+```
+
+Read [session security](docs/SESSION_SECURITY.md) before first lock and idle trial. Apply will refuse missing or incompatible dependencies. No automatic idle startup yet; test PAM first.
+
 ## Every update
 
 ```bash
-cd ~/rice-ubuntu-1
+cd ~/Workspace/rice-ubuntu-1
 git pull --ff-only && bash scripts/apply.sh
 ```
 
@@ -39,7 +47,7 @@ The diagnostic reads current configuration/runtime information without applying 
 ## Recovery
 
 ```bash
-cd ~/rice-ubuntu-1
+cd ~/Workspace/rice-ubuntu-1
 bash scripts/rollback.sh
 ```
 
@@ -51,7 +59,7 @@ Rollback restores the main config and managed overlay from the most recent apply
 - Existing hyprland.conf is retained. The installer appends a marked source directive and generates one managed overlay from the modular files in config/hypr/conf.
 - Explicitly overridden shortcuts are unbound before rebinding. Other original bindings remain.
 - No third-party dotfile scripts, secrets, VPN materials, or personal credentials belong in this repository.
-- Screen locking/idle management, application routing, aesthetics, launcher and screenshot tools are not implemented yet. **Do not leave this Hyprland session unattended without a working locker.**
+- Manual lock and idle trial are implemented but not accepted; application routing, launcher and screenshot tools remain unimplemented. **Do not leave this Hyprland session unattended without a working locker.**
 - Firefox and Nautilus are provisional shortcuts; if not installed, those shortcuts won't launch anything.
 - This initial configuration requires testing on the actual laptop. See [test checklist](docs/TESTING.md).
 

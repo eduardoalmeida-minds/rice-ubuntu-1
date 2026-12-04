@@ -38,3 +38,7 @@ Inspect `hyprctl binds`, `hyprctl workspaces`, and relevant original config line
 
 ## Version mismatch
 Apply intentionally refuses other compositor versions until compatibility is reviewed. Do not bypass this check or change graphics drivers as a first troubleshooting step.
+
+## Phase 03
+
+See SESSION_SECURITY.md. Stop foreground hypridle with Ctrl+C before applying or rolling back. Do not activate idle until manual lock/unlock is verified. No weather network service is configured yet. Recovery examples assume the owner's actual checkout ~/Workspace/rice-ubuntu-1; use your checkout path.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Phase 03 native lock screen and idle trial
+
+- Record exact approved sidebar, clock, date, weather, battery, profile and playback-only media design.
+- Add version-matched Hyprlock and Hypridle templates, local widget helpers and manual Super+L binding; no daemon autostart until acceptance.
+- Extend deployment and snapshot/restore to session files, refuse unowned files and require explicit dependencies.
+- Use provisional solid background/translucent sidebar and native fades; defer true staged blur, animated images, and weather provider/location.
+- Extend mock tests and document manual security acceptance; no live testing performed in this commit.
+
 ## 2026-12-03 — Phase 03 security and lock-screen design decisions
 
 - Record approved Hyprlock/Hypridle and balanced inactivity policy, split artwork/widgets composition, and future animation goals.

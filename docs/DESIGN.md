@@ -43,3 +43,7 @@ References:
 - https://wiki.hypr.land/0.53.0/Hypr-Ecosystem/hypridle/
 - https://github.com/hyprwm/hyprlock/issues/632
 - https://quickshell.org/docs/v0.3.2/types/Quickshell.Wayland/WlSessionLock/
+
+### Confirmed layout (Phase 03)
+
+Left 30% translucent glass panel with rounded corners; right solid artwork area for now. Digital 24h clock, English weekday/abbreviated month/ordinal day/year directly below. Weather temperature/icon/conditions, battery, profile picture above username/password. No keyboard layout. Playback-only controls at the bottom (previous/pause/next); no title/album information. Native implementation approximates frosted glass with an alpha-tinted panel over an opaque solid color. True localized blur, animated artwork and sequential blur/fade choreography are future requirements. Initial colors and Ubuntu Sans are provisional. Profile image loads from local ~/.face if present; otherwise generic avatar. Weather stays unavailable until the owner chooses a data source/location; the cache contract is in SESSION_SECURITY.md.
