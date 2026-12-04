@@ -39,6 +39,7 @@ Workspace 7 is provisionally reserved for files; 8-10 are miscellaneous. All ten
 | Super+E | Nautilus (provisional file manager) |
 | Super+F | Fullscreen |
 | Super+V | Toggle floating |
+| Super+Shift+P | Toggle pinning of focused floating window across workspaces |
 | Super+1-0 | Workspace 1-10 |
 | Super+Shift+1-0 | Move window to workspace |
 | Super+arrows | Focus window |
@@ -122,3 +123,7 @@ Supersedes the initial 180/0.30 tuning. Owner explicitly selects workspace_swipe
 ## Phase 04 — Approved visual identity
 
 The owner explicitly selects a dynamic color palette, always derived from the current wallpaper. At most four distinct colors in total, shared consistently by the desktop and the lock screen; no fixed independent neutral, accent or status-color palettes. This supersedes the provisional fixed lock-screen colors, including gold media progress and red/amber/green battery and authentication colors, when theming is implemented. Preserve authentication and semantic state feedback using the shared palette and non-color cues (text, symbols, shape and fill). The owner approves modern minimalism, frosted glass, transparency, blurring, subtle borders, rounded corners and smooth animations across desktop components. Opacity and blur may reuse the same base colors; image content itself is not a palette color count. Exact swatches must come from the wallpaper, not this decision document. Selection/extraction algorithm, dark/light behavior, treatment of low-contrast wallpapers, geometry, animation timings, wallpaper service and update implementation remain to be decided or tested. Existing fixed styling is transitional until migrated; no runtime changes in this decision commit.
+
+## Phase 02 refinement — PiP and media tap
+
+Owner requests Super+Shift+P to toggle whether a PiP window follows workspace changes. Use the native pin dispatcher on the focused floating non-fullscreen window; if tiled, the existing Super+V can float it first. No automatic browser-specific rules or forced changes to ordinary tiled windows. Owner also requests a three-finger touchpad tap to toggle media playback. Hyprland 0.53.3 exposes three-finger tap as a middle-button event and its native gestures accept swipes/pinches, not taps. A global mouse:274 media binding would also consume unmodified physical middle-clicks; do not change them without owner approval. Tap request remains pending an approved implementation. Preserve existing scrolling and swipe values 1000/0.0. No additional packages or privileges. Upstream references: https://raw.githubusercontent.com/hyprwm/Hyprland/v0.53.3/src/managers/KeybindManager.cpp and https://wiki.hypr.land/0.53.0/configuring/gestures/.

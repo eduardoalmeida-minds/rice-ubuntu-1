@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Add workspace pin toggle for PiP
+
+- Add Super+Shift+P to toggle native pinning of the focused floating window; preserve other input behavior.
+- Record three-finger media tap request; native middle-click remap requires approval of its broader effect, so it remains pending.
+- Add deployment assertion and device acceptance checklist. Static checks passed; full deployment and live PiP tests pending.
+
+
 ## 2026-12-04 — Record Phase 04 visual identity
 
 - Owner approves a shared wallpaper-derived palette of at most four colors, including the lock screen, and consistent modern minimalist frosted glass, transparency, blur, subtle borders, rounded corners and smooth animations.
