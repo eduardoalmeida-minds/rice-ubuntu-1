@@ -83,6 +83,13 @@ for setting in border_size gaps_in gaps_out; do
     [[ "$(grep -Fxc "    $setting = 1" "$overlay")" == 1 ]]
 done
 pass 'compact native window spacing deployed'
+for entry in '    rounding = 6' '    rounding_power = 4.0' '    dim_inactive = false' '        size = 6' '        passes = 2' '        noise = 0.005' '        range = 8' 'windowrule = match:float false, rounding 6, no_shadow on' 'windowrule = match:float true, rounding 10, no_shadow off' '    animation = windowsIn, 1, 2, riceEaseOut, popin 96%' '    animation = windowsOut, 1, 1.5, riceEaseOut, popin 96%' '    animation = windowsMove, 1, 1.8, riceEaseOut' '    animation = workspaces, 1, 2.5, riceEaseOut, slide' '    animation = specialWorkspace, 1, 2, riceEaseOut, fade' '    animation = fadeSwitch, 1, 1.5, riceEaseOut' '    animation = border, 1, 1.5, riceEaseOut' '    animation = fadePopupsIn, 1, 1.2, riceEaseOut' '    animation = borderangle, 0'; do
+    grep -Fxq "$entry" "$overlay"
+done
+grep -Fq 'opacity 0.95 override 0.90 override 1.0 override' "$overlay"
+grep -Fq 'opacity 0.95 override 0.95 override 1.0 override' "$overlay"
+grep -Fxq 'windowrule = match:fullscreen true, opacity 1.0 override 1.0 override 1.0 override, opaque on, no_blur on, no_shadow on' "$overlay"
+pass 'selective glass, shadow and animation configuration deployed'
 [[ "$(grep -Fxc 'bind = SUPER SHIFT, P, pin, active' "$overlay")" == 1 ]]
 pass 'native PiP pin toggle deployed'
 cp "$main" "$tmp/managed-main"
@@ -151,7 +158,15 @@ config = pathlib.Path(sys.argv[1])
 desktop, lock = (tomllib.loads((config / f"rice-ubuntu-1-{target}-theme.toml").read_text()) for target in ("desktop", "lock"))
 roles = ("surface", "foreground", "primary", "secondary")
 assert desktop["mode"] != lock["mode"]
-assert f'col.active_border = rgb({desktop["primary"]})' in (config / "rice-ubuntu-1.conf").read_text()
+overlay_text = (config / "rice-ubuntu-1.conf").read_text()
+assert f'col.active_border = rgb({desktop["primary"]})' in overlay_text
+assert f'col.inactive_border = rgba({desktop["secondary"]}4D)' in overlay_text
+def luminance(value):
+    channels = [x / 255 for x in bytes.fromhex(value)]
+    return sum(w * (x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for w, x in zip((0.2126, 0.7152, 0.0722), channels))
+darkest = min((desktop[k] for k in roles), key=luminance)
+assert f'color = rgba({darkest}33)' in overlay_text
+assert f'color_inactive = rgba({darkest}33)' in overlay_text
 for name in ("rice-ubuntu-1-lock.conf", "rice-ubuntu-1-lock-visual.conf"):
     content = (config / name).read_text()
     assert set(re.findall(r'rgba?\(([A-F0-9]{6})(?:[A-F0-9]{2})?\)', content)) <= {lock[r] for r in roles}

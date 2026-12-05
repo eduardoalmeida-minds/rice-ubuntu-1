@@ -107,6 +107,11 @@ def validate_palette(data):
     return colors
 
 
+def darkest_color(data):
+    """Return an existing swatch, not an additional derived color."""
+    return hex_color(min(validate_palette(data).values(), key=luminance))
+
+
 def open_static(path):
     path = Path(path).expanduser().resolve(strict=True)
     if not path.is_relative_to(library().resolve()) or not path.is_file() or path.suffix.lower() not in EXTENSIONS:
@@ -273,6 +278,8 @@ def main():
         prep.add_argument("--" + context, type=Path)
     values = sub.add_parser("values")
     values.add_argument("manifest", type=Path)
+    darkest = sub.add_parser("darkest")
+    darkest.add_argument("manifest", type=Path)
     picker = sub.add_parser("pick")
     picker.add_argument("context", choices=CONTEXTS, nargs="?")
     args = parser.parse_args()
@@ -282,6 +289,8 @@ def main():
         elif args.command == "values":
             data = read_theme(args.manifest)
             print(data["image"], *(data[k] for k in ROLES), sep="\n")
+        elif args.command == "darkest":
+            print(darkest_color(read_theme(args.manifest)))
         else:
             desktop = config_home() / manifest_name("desktop")
             palette = read_theme(desktop) if desktop.exists() else None

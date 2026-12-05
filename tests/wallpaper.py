@@ -18,6 +18,9 @@ for color in ("white", "black", "#777777", "#EEF5FF", "#103A90", "#FFAA11", "#FA
     assert palette == w.extract(image)
     assert len(set(palette[k] for k in w.ROLES)) <= 4
     w.validate_palette(palette)
+    darkest = w.darkest_color(palette)
+    assert darkest in [palette[k] for k in w.ROLES]
+    assert all(w.luminance(w.rgb(darkest)) <= w.luminance(w.rgb(palette[k])) for k in w.ROLES)
     if color == "white":
         assert palette["mode"] == "light"
     if color == "black":
