@@ -172,3 +172,8 @@
 - Add compact squircle rounding, selective utility opacity and blur, floating-only desktop-palette shadows, 30% inactive border alpha.
 - Add short native ease-out transitions. Shared movement/resize 180ms and 200ms scratchpad fade are native approximations; preserve touchpad and lock animations.
 - Add darkest-swatch lookup, diagnostic queries and deployment assertions. No new packages. Full integration and live tests pending.
+
+## 2026-12-05 — Record Phase 08 status bar requirements
+
+- Record owner-supplied visual references, module order, centered application name, semantic workspace icons and interactive hover cards.
+- Document Waybar native interaction limitation, official package candidates and possible GTK Layer Shell route. Exact backend/parameters pending; no runtime or image changes.

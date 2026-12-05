@@ -106,3 +106,7 @@ See [wallpaper management](docs/WALLPAPERS.md) for recovery and acceptance. No n
 ## Window appearance and animations (Phases 06–07)
 
 One-pixel borders/gaps, squircle rounding, selective utility glass, wallpaper-derived floating shadows and short native ease-out transitions. Unknown apps retain full compositor opacity and content-first apps stay opaque. See docs/DECISIONS.md and docs/TESTING.md for the approved settings and native limitations. Device acceptance pending.
+
+## Status bar (Phase 08 — design)
+
+Owner-selected top continuous gradient bar with workspace-purpose icons, real audio visualizer, centered focused application, telemetry/date/clock and right-hand status icons. Both media and system groups require interactive hover popovers. Backend not yet selected; see docs/DECISIONS.md and docs/DESIGN.md.

@@ -111,3 +111,7 @@ Owner APT output confirms both candidate versions and absence of swww/awww. Nati
 ### Phases 06–07 appearance and motion
 
 80-window-appearance.conf owns compact dimensions, decoration options and dynamic window rules. 70-wallpaper-theme.conf owns desktop border colors. Apply reads the validated desktop palette through wallpaper.py darkest and substitutes @DESKTOP_DARKEST@ from its existing four roles by minimum relative luminance. No additional palette swatch, manifest field or managed path. The separate 90-animations.conf owns native animation settings. Both modules use the existing staged overlay, snapshot and restore path. Application background theming remains deferred to later components.
+
+### Phase 08 status bar (planned)
+
+One desktop-palette consumer with compact exclusive top reservation, actual centered focused app name, workspace state/purpose icons, reactive media, bounded hardware telemetry and right status icons. Interactive hover popovers require a backend exposing pointer enter/leave and usable controls; native Waybar config alone does not satisfy this. Investigate official GTK Layer Shell/PyGObject and CAVA if approved, or a native bar with explicitly approved interaction compromises. Reuse existing MPRIS behavior and logind brightness API as appropriate; keep media/control UI outside lock acquisition. Add managed destinations, lifecycle, snapshot/recovery and tests before implementation. No global theme or lock palette changes.

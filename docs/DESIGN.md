@@ -104,3 +104,14 @@ Favor usable application area over decorative spacing. Use a one-pixel border an
 Preserve compact geometry. Tiled windows use 6px squircle corners and no drop shadow; floating windows use 10px corners and a soft 8px, 20%-opacity shadow drawn from the darkest desktop palette swatch. Focus uses primary border, inactive uses secondary at 30% alpha. Opt utilities into restrained frosted glass (95% focused, 90% unfocused, floating 95%); keep work/media content and fullscreen opaque. Terminal-native background-only transparency and application themes are later work. Blur size 6, two passes, noise 0.005; no inactive dimming.
 
 Use short decelerating non-bouncing motion. Open 200ms/close 150ms at 96% scale plus fades, shared resize/rearrangement 180ms, horizontal workspace slide 250ms, scratchpad 200ms fade (native scale unavailable), focus/borders 150ms, layer/popup fades 120ms. Maintain existing wallpaper and lock-screen transitions.
+
+## Phase 08 — Status bar references and interaction
+
+| Reference filename | Adopt |
+|---|---|
+| cool_bar_design.webp | One narrow centered continuous rounded gradient bar; approximate 80% width, not its module order or literal colors |
+| media_player_cava_bar.webp | Compact live audio visualizer with track identity |
+| media_popup_bar.webp | Hover media card with cover art, metadata, progress and transport controls |
+| menu_status_icons_right.webp | Hover quick-settings panel below the right icon group with sliders and compact control tiles |
+
+Order: workspace-purpose icons, media, focused app name at exact screen center, CPU/GPU and other system metrics, date/time, communication icons, Bluetooth, audio, Wi-Fi, battery. Owner accepts filled active/outlined occupied/subdued empty/pulsing urgent workspace states, with no numeric labels. Use only desktop palette swatches for gradient, foreground, icons, outlines and both popup surfaces. Images and application content are exempt as before. Target compact proportions and readable translucent glass; proposed exact dimensions/spacing and popup controls are not final. Popovers must be interactive on hover, not passive tooltips. See DECISIONS.md for backend constraint and pending choices.

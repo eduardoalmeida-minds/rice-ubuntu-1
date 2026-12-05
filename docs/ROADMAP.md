@@ -12,7 +12,7 @@ Phases use the following numbering from the architecture milestone onward. The o
 | 05 | Wallpaper and independent palettes | Manual graphical static picker, independent lock artwork and palette, shared desktop image, native switching and automatic adaptive palette regeneration per context implemented with verified official packages (smooth crossfade deferred until native support becomes available in an appropriate official package); initial desktop/lock integration tested (implemented, device acceptance pending) |
 | 06 | Window appearance | Approved compact geometry, rounding, selective opacity, blur and shadows implemented; device acceptance pending |
 | 07 | Animations | Approved native window/workspace/pop-up transitions implemented; device acceptance pending (shared move/resize, scratchpad fade only) |
-| 08 | Status bar | Technology, layout, modules chosen |
+| 08 | Status bar | Owner-selected top gradient layout, purpose icons, live media and interactive hover cards; confirm backend, implement, test and obtain device acceptance |
 | 09 | Typography | Fonts, icons, cursor |
 | 10 | Terminal | Emulator, shell, prompt, appearance |
 | 11 | Launcher and dock | Application navigation |

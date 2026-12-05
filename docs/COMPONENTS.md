@@ -49,3 +49,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Window geometry: native Hyprland compact spacing in config/hypr/conf/80-window-appearance.conf (border_size/gaps_in/gaps_out all 1). Actual display acceptance pending; palette colors remain in 70-wallpaper-theme.conf.
 
 - Window appearance and motion: native Hyprland 0.53.x decoration/rules in 80-window-appearance.conf and transitions in 90-animations.conf. No dependencies. Desktop palette supplies border and shadow colors; app-specific opacity uses class rules, actual classes and rendering to verify on device.
+
+- Phase 08 bar: backend not yet selected. Official archive candidates Waybar 0.15.0-1 and CAVA 0.10.7+dfsg-1; exact native Waybar CAVA support and laptop APT candidates pending verification. Waybar passive tooltips/click actions do not fulfill interactive hover card requirement. Packaged Python/GTK Layer Shell bindings are a possible custom UI alternative; no dependency installation approved yet.
