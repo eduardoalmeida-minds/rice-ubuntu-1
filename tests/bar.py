@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
         style = (stage / "rice-ubuntu-1-waybar.css").read_text()
         assert all("#" + palette[k] in style for k in ROLES)
         assert 0.85 <= r.glass_alpha(palette) <= 1.0
+        assert "rice-popup-content 1200ms ease-out 600ms both" in style
         assert "method = pulse" in r.CAVA and "source = auto" in r.CAVA
     assert h.frame(b"0;1;2;3;4;5;6;7;6;5;4;3;") == "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588\u2587\u2586\u2585\u2584"
     assert h.frame(b"0;8;bad") is None

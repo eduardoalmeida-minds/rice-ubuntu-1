@@ -25,7 +25,7 @@ GLYPHS = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588"
 def run(*args, timeout=2):
     try:
         return subprocess.run(args, capture_output=True, text=True, errors="replace",
-                              check=True, timeout=timeout).stdout.strip()
+                              check=True, timeout=timeout).stdout.rstrip("\r\n")
     except (OSError, subprocess.SubprocessError):
         return None
 

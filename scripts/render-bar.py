@@ -165,13 +165,22 @@ window#waybar {{
 #bluetooth, #pulseaudio, #network, #battery {{ padding: 0 3px; }}
 #battery.critical {{ border-bottom: 1px solid @rice_foreground; }}
 menu, tooltip {{
-    background-color: @rice_surface;
+    background-color: alpha(@rice_surface, {alpha:.2f});
     background-image: none;
     border: 1px solid @rice_secondary;
     border-radius: 8px;
     padding: 5px;
 }}
-menuitem {{ background: transparent; border-radius: 5px; padding: 5px 9px; }}
+/* Native GTK CSS experiment: keep the items visible and fade them in slowly.
+   Replaying the animation on each opening depends on GTK menu mapping. */
+@keyframes rice-popup-content {{ from {{ opacity: 0.20; }} to {{ opacity: 1; }} }}
+menu > menuitem {{
+    background: transparent;
+    border-radius: 5px;
+    padding: 5px 9px;
+    animation: rice-popup-content 1200ms ease-out 600ms both;
+    transition: background-color 250ms ease-out, color 250ms ease-out;
+}}
 menuitem:hover {{ background-color: @rice_primary; }}
 menuitem:hover label {{ color: @rice_surface; }}
 menuitem:disabled {{ opacity: 0.5; }}
