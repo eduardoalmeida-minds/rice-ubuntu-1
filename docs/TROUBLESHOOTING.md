@@ -69,3 +69,7 @@ Check `pgrep -ax hypridle`, `bash scripts/check.sh` and the runtime log in SESSI
 ## Phase 05 wallpaper/palette
 
 Check `apt-cache policy hyprpaper rofi` for required version candidates. Apply refuses competing/unmanaged wallpaper daemons; stop the identified process yourself rather than using indiscriminate kill commands. `bash scripts/check.sh` reports both manifests and runtime state. Inspect `$XDG_RUNTIME_DIR/rice-ubuntu-1-hyprpaper.log` if dispatch succeeds but artwork does not appear. Invalid selections abort before mutation. Roll back if activation fails; log out and back in if needed. Keep private immutable assets for older snapshots. See WALLPAPERS.md.
+
+## Phase 08 Waybar
+
+Install official Waybar/CAVA/fonts-font-awesome before applying. If a foreign bar is detected, identify it with pgrep -ax waybar and stop/disable its own startup yourself; do not indiscriminately kill. Check $XDG_RUNTIME_DIR/rice-ubuntu-1-waybar.log for module errors, invalid CSS or menu behavior. Waybar startup dispatch is not proof that a layer appeared. Native GTK menu behavior may vary, and upstream menu freeze fixes after 0.15.0 mean actual click acceptance is essential. If controls fail, inspect optional wpctl/nmcli/bluetoothctl/powerprofilesctl/GNOME settings availability. No unofficial replacement or automatic system changes. Roll back to the prior snapshot if necessary.

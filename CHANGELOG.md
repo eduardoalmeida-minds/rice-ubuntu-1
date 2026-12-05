@@ -177,3 +177,9 @@
 
 - Record owner-supplied visual references, module order, centered application name, semantic workspace icons and interactive hover cards.
 - Document Waybar native interaction limitation, official package candidates and possible GTK Layer Shell route. Exact backend/parameters pending; no runtime or image changes.
+
+## 2026-12-05 — Phase 08 native status bar
+
+- Implement Waybar with desktop-palette gradient, semantic workspace icons, fixed-center application name, real standalone CAVA visualization, telemetry/date/status modules and native click menus.
+- Add slow native GTK content fade trial; defer geometry sequence and rich reference cards. Keep existing global animations and lock/idle behavior.
+- Integrate named bar files into staged deployment, managed process lifecycle and rollback. Exact renderer GTK3 parse/contrast fixture checks and lifecycle tests passed; full integrated and device acceptance pending.

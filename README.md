@@ -107,6 +107,8 @@ See [wallpaper management](docs/WALLPAPERS.md) for recovery and acceptance. No n
 
 One-pixel borders/gaps, squircle rounding, selective utility glass, wallpaper-derived floating shadows and short native ease-out transitions. Unknown apps retain full compositor opacity and content-first apps stay opaque. See docs/DECISIONS.md and docs/TESTING.md for the approved settings and native limitations. Device acceptance pending.
 
-## Status bar (Phase 08 — design)
+## Status bar (Phase 08 — initial native implementation)
 
-Owner-selected top continuous gradient bar with workspace-purpose icons, real audio visualizer, centered focused application, telemetry/date/clock and right-hand status icons. Both media and system groups require interactive hover popovers. Backend not yet selected; see docs/DECISIONS.md and docs/DESIGN.md.
+Waybar with a continuous palette gradient, purpose-based workspace icons, real CAVA visualizer, centered app name, telemetry/date/right status icons, and owner-approved native click menus. Install `sudo apt install waybar cava fonts-font-awesome` before applying. Slow GTK menu content fade is experimental; full staged geometry and reference-card controls remain deferred. See [status bar](docs/STATUS_BAR.md) for setup, limitations and acceptance.
+
+Run `python3 tests/bar.py` and `bash tests/bar-lifecycle.sh` for the new isolated assertions.

@@ -51,3 +51,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Window appearance and motion: native Hyprland 0.53.x decoration/rules in 80-window-appearance.conf and transitions in 90-animations.conf. No dependencies. Desktop palette supplies border and shadow colors; app-specific opacity uses class rules, actual classes and rendering to verify on device.
 
 - Phase 08 bar: backend not yet selected. Official archive candidates Waybar 0.15.0-1 and CAVA 0.10.7+dfsg-1; exact native Waybar CAVA support and laptop APT candidates pending verification. Waybar passive tooltips/click actions do not fulfill interactive hover card requirement. Packaged Python/GTK Layer Shell bindings are a possible custom UI alternative; no dependency installation approved yet.
+
+- Phase 08 initial status bar: Waybar 0.15.0-1, standalone CAVA 0.10.7+dfsg-1 and Ubuntu fonts-font-awesome selected; laptop installation and native acceptance pending. Generated named bar JSONC, CSS, GtkMenu XML and CAVA config under Hyprland config directory; helper uses existing Python/playerctl/logind. Native click menus, not rich hover cards. No custom GTK framework.
