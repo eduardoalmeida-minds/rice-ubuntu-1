@@ -103,3 +103,7 @@ Owner APT output confirms both candidate versions and absence of swww/awww. Nati
 ### Phase 05 implementation
 
 `wallpaper.py` generates separate persistent desktop/lock TOML manifests and immutable PNG assets. `70-wallpaper-theme.conf` applies desktop border colors and Hyprpaper startup; Rofi consumes desktop colors, both lock profiles and media/battery/lock background/avatar renderers consume lock colors. The existing snapshot/restore path now includes the manifests and named backend config. `wallpaper-lifecycle.sh` checks exact process identity and session before signaling; rejects competing daemons. Hyprpaper restarts only for desktop config changes or missing process. Dispatch acknowledgement is not readiness. The existing lock policy and geometry remain unchanged; 24px blur and tint starting at 46% adapt for foreground contrast. No new shortcut, custom transitions or global application theme. See WALLPAPERS.md.
+
+### Phase 06 window geometry
+
+80-window-appearance.conf owns the three native border/gap dimensions. The separate 70-wallpaper-theme.conf retains ownership of palette-dependent border colors and wallpaper startup. The new module joins the existing generated overlay and is included in its snapshot/restore contract. No new managed destination, dependency or runtime service.

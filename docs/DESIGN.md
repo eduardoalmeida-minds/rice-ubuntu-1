@@ -94,3 +94,7 @@ These defaults and adaptive extraction are owner-approved. Phase 04 design decis
 One manual graphical picker with image previews for static wallpapers in ~/Pictures/Wallpapers. No rotation or animated wallpapers for now. Choose desktop wallpaper and lock artwork separately. All monitors share the same desktop selection; changing it should regenerate/propagate the four-color adaptive palette automatically. Instant switching is accepted for now using Hyprpaper; smooth crossfade remains a future enhancement contingent on suitable native support in official Ubuntu packages. Style the independently selected lock screen using its own wallpaper-derived palette, including the glass panel and widgets. A lock selection updates the lock image and palette only; a desktop selection leaves both unchanged. Preserve readability and state cues on either image. Initial Hyprpaper/Rofi integration implemented; picker styling and live lock appearance await device acceptance. Future transition duration remains pending.
 
 Phase 05: the desktop borders and thumbnail picker use desktop colors, both lock profiles and local widgets use lock colors. Existing geometry is retained; lock glass tint adapts to maintain readability.
+
+## Phase 06 — Space-efficient tiling
+
+Favor usable application area over decorative spacing. Use a one-pixel border and one-pixel inner/outer gap parameters; retain current palette-dependent border colors. The existing corner radius and other decoration options remain unchanged until selected. Confirm visible spacing on the 125%-scaled display.

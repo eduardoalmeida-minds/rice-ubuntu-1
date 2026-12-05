@@ -45,3 +45,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Idle brightness uses existing busctl and Python standard library; no privilege or package change. Device is explicitly the verified Intel internal panel, not a generic GPU selection.
 
 - Independent dynamic palettes: implemented in scripts/wallpaper.py; independent four-role desktop and lock manifests, initial desktop borders and Rofi plus lock profile and widget adapters. Future component adapters and live acceptance pending. See WALLPAPERS.md.
+
+- Window geometry: native Hyprland compact spacing in config/hypr/conf/80-window-appearance.conf (border_size/gaps_in/gaps_out all 1). Actual display acceptance pending; palette colors remain in 70-wallpaper-theme.conf.

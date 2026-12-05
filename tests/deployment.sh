@@ -79,6 +79,10 @@ grep -Eq '^[[:space:]]*kb_layout = br$' "$overlay"
 grep -Fxq '    workspace_swipe_distance = 1000' "$overlay"
 grep -Fxq '    workspace_swipe_cancel_ratio = 0.0' "$overlay"
 pass 'workspace swipe sensitivity settings deployed'
+for setting in border_size gaps_in gaps_out; do
+    [[ "$(grep -Fxc "    $setting = 1" "$overlay")" == 1 ]]
+done
+pass 'compact native window spacing deployed'
 [[ "$(grep -Fxc 'bind = SUPER SHIFT, P, pin, active' "$overlay")" == 1 ]]
 pass 'native PiP pin toggle deployed'
 cp "$main" "$tmp/managed-main"

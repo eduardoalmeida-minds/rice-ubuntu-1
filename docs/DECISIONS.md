@@ -147,3 +147,7 @@ Owner explicitly authorizes deferring smooth transitions only when suitable nati
 ## Phase 05 — Implementation defaults
 
 First apply prompts for desktop artwork; retain the previously approved Pikachu lock image if present, otherwise prompt separately. Use two managed manifests and a shared adaptive four-role extraction algorithm, with foreground >=7:1 and accents >=4.5:1 on the surface. Preserve existing lock geometry and 24px blur; tint starts at 46% and increases if needed for contrast. Battery uses palette color, fill and explicit status text instead of fixed colors. Invoke picker from terminal until a shortcut is chosen. Native Hyprpaper restart on desktop configuration change; no custom transition. These implementation choices await visual acceptance.
+
+## Phase 06 — Compact window spacing
+
+Owner requests minimal wasted screen space, thin borders, small gaps between tiled windows and approximately a one-pixel outer gap. Implement native Hyprland 0.53.x general settings: border_size = 1, gaps_in = 1, gaps_out = 1. One layout pixel for the inner gap parameter is an initial implementation choice for a narrow separation; exact visible distances can differ with scale, layout and borders. Keep existing desktop-derived border colors, window rounding, opacity, blur, shadows, floating behavior, reserved areas and animations unchanged. Other Phase 06 proposals remain unapproved. No package or lock-screen changes.

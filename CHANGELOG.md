@@ -160,3 +160,9 @@
 - Add managed Hyprpaper startup/recovery, desktop borders, and independent lock palette adapters for both profiles, glass, avatar, media, battery and weather glyphs.
 - Preserve lock/idle policies and geometry. No crossfade workaround, new shortcut or unofficial repository.
 - Initial palette/picker, exact lock renderer and lifecycle tests passed in isolation; refined picker/media, full integrated suite and laptop acceptance pending.
+
+## 2026-12-04 — Phase 06 compact window spacing
+
+- Set one-pixel border and inner/outer gap parameters to maximize usable tiling area.
+- Keep existing adaptive border colors and other window appearance, wallpaper and lock/idle behavior unchanged.
+- Add diagnostic queries and deployment assertions. Static checks only; full suite and live acceptance pending.
