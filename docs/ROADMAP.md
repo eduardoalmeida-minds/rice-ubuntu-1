@@ -10,8 +10,8 @@ Phases use the following numbering from the architecture milestone onward. The o
 | 03 | Session security | Locker/idle tested before unattended use |
 | 04 | Visual identity | Complete: owner-approved adaptive wallpaper-derived maximum-four-color palette, adaptive light/dark and consistent modern minimalist design specification |
 | 05 | Wallpaper and independent palettes | Manual graphical static picker, independent lock artwork and palette, shared desktop image, native switching and automatic adaptive palette regeneration per context implemented with verified official packages (smooth crossfade deferred until native support becomes available in an appropriate official package); initial desktop/lock integration tested (implemented, device acceptance pending) |
-| 06 | Window appearance | Compact border/gap dimensions implemented; device acceptance and remaining rounding, opacity, blur, shadow choices pending |
-| 07 | Animations | Window/workspace transitions chosen |
+| 06 | Window appearance | Approved compact geometry, rounding, selective opacity, blur and shadows implemented; device acceptance pending |
+| 07 | Animations | Approved native window/workspace/pop-up transitions implemented; device acceptance pending (shared move/resize, scratchpad fade only) |
 | 08 | Status bar | Technology, layout, modules chosen |
 | 09 | Typography | Fonts, icons, cursor |
 | 10 | Terminal | Emulator, shell, prompt, appearance |

@@ -107,3 +107,7 @@ Owner APT output confirms both candidate versions and absence of swww/awww. Nati
 ### Phase 06 window geometry
 
 80-window-appearance.conf owns the three native border/gap dimensions. The separate 70-wallpaper-theme.conf retains ownership of palette-dependent border colors and wallpaper startup. The new module joins the existing generated overlay and is included in its snapshot/restore contract. No new managed destination, dependency or runtime service.
+
+### Phases 06–07 appearance and motion
+
+80-window-appearance.conf owns compact dimensions, decoration options and dynamic window rules. 70-wallpaper-theme.conf owns desktop border colors. Apply reads the validated desktop palette through wallpaper.py darkest and substitutes @DESKTOP_DARKEST@ from its existing four roles by minimum relative luminance. No additional palette swatch, manifest field or managed path. The separate 90-animations.conf owns native animation settings. Both modules use the existing staged overlay, snapshot and restore path. Application background theming remains deferred to later components.

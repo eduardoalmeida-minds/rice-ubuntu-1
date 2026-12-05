@@ -166,3 +166,9 @@
 - Set one-pixel border and inner/outer gap parameters to maximize usable tiling area.
 - Keep existing adaptive border colors and other window appearance, wallpaper and lock/idle behavior unchanged.
 - Add diagnostic queries and deployment assertions. Static checks only; full suite and live acceptance pending.
+
+## 2026-12-04 — Implement approved window appearance and animations
+
+- Add compact squircle rounding, selective utility opacity and blur, floating-only desktop-palette shadows, 30% inactive border alpha.
+- Add short native ease-out transitions. Shared movement/resize 180ms and 200ms scratchpad fade are native approximations; preserve touchpad and lock animations.
+- Add darkest-swatch lookup, diagnostic queries and deployment assertions. No new packages. Full integration and live tests pending.

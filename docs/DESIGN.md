@@ -98,3 +98,9 @@ Phase 05: the desktop borders and thumbnail picker use desktop colors, both lock
 ## Phase 06 — Space-efficient tiling
 
 Favor usable application area over decorative spacing. Use a one-pixel border and one-pixel inner/outer gap parameters; retain current palette-dependent border colors. The existing corner radius and other decoration options remain unchanged until selected. Confirm visible spacing on the 125%-scaled display.
+
+## Phases 06–07 — Approved appearance and motion
+
+Preserve compact geometry. Tiled windows use 6px squircle corners and no drop shadow; floating windows use 10px corners and a soft 8px, 20%-opacity shadow drawn from the darkest desktop palette swatch. Focus uses primary border, inactive uses secondary at 30% alpha. Opt utilities into restrained frosted glass (95% focused, 90% unfocused, floating 95%); keep work/media content and fullscreen opaque. Terminal-native background-only transparency and application themes are later work. Blur size 6, two passes, noise 0.005; no inactive dimming.
+
+Use short decelerating non-bouncing motion. Open 200ms/close 150ms at 96% scale plus fades, shared resize/rearrangement 180ms, horizontal workspace slide 250ms, scratchpad 200ms fade (native scale unavailable), focus/borders 150ms, layer/popup fades 120ms. Maintain existing wallpaper and lock-screen transitions.

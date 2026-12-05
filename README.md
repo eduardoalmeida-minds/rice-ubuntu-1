@@ -102,3 +102,7 @@ python3 scripts/wallpaper.py pick lock
 ```
 
 See [wallpaper management](docs/WALLPAPERS.md) for recovery and acceptance. No new shortcut assigned.
+
+## Window appearance and animations (Phases 06–07)
+
+One-pixel borders/gaps, squircle rounding, selective utility glass, wallpaper-derived floating shadows and short native ease-out transitions. Unknown apps retain full compositor opacity and content-first apps stay opaque. See docs/DECISIONS.md and docs/TESTING.md for the approved settings and native limitations. Device acceptance pending.

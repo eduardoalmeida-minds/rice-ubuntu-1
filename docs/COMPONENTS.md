@@ -47,3 +47,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Independent dynamic palettes: implemented in scripts/wallpaper.py; independent four-role desktop and lock manifests, initial desktop borders and Rofi plus lock profile and widget adapters. Future component adapters and live acceptance pending. See WALLPAPERS.md.
 
 - Window geometry: native Hyprland compact spacing in config/hypr/conf/80-window-appearance.conf (border_size/gaps_in/gaps_out all 1). Actual display acceptance pending; palette colors remain in 70-wallpaper-theme.conf.
+
+- Window appearance and motion: native Hyprland 0.53.x decoration/rules in 80-window-appearance.conf and transitions in 90-animations.conf. No dependencies. Desktop palette supplies border and shadow colors; app-specific opacity uses class rules, actual classes and rendering to verify on device.
