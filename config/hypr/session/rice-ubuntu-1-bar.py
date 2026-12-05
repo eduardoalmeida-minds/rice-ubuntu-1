@@ -18,6 +18,7 @@ ACTIVE = {"Playing", "Paused"}
 FIELDS = ("status", "title", "artist", "position", "mpris:length")
 FORMAT = "\x1f".join("{{" + field + "}}" for field in FIELDS)
 BARS = 12
+DEFAULT_SINK = "@" + "DEFAULT_AUDIO_SINK" + "@"
 GLYPHS = "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588"
 
 
@@ -262,9 +263,9 @@ def launch(*args):
 
 def system_action(action):
     commands = {
-        "volume-up": ("wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+"),
-        "volume-down": ("wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%-"),
-        "mute": ("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"),
+        "volume-up": ("wpctl", "set-volume", "-l", "1.0", DEFAULT_SINK, "5%+"),
+        "volume-down": ("wpctl", "set-volume", "-l", "1.0", DEFAULT_SINK, "5%-"),
+        "mute": ("wpctl", "set-mute", DEFAULT_SINK, "toggle"),
         "wifi-on": ("nmcli", "radio", "wifi", "on"),
         "wifi-off": ("nmcli", "radio", "wifi", "off"),
         "bluetooth-on": ("bluetoothctl", "power", "on"),

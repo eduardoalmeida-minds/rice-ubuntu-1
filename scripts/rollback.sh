@@ -15,21 +15,26 @@ backup="$backups/$name"
 if [[ -f "$wallpaper_config" || -f "$backup/rice-ubuntu-1-hyprpaper.conf" ]]; then
     wallpaper_preflight || die 'Resolve the wallpaper backend conflict before rollback.'
 fi
+if [[ -f "$bar_config" || -f "$backup/rice-ubuntu-1-waybar.jsonc" ]]; then
+    bar_preflight || die 'Resolve the status bar conflict before rollback.'
+fi
 # Preserve the current state too, without changing the selected rollback target.
 safety="$(snapshot)" || die 'Could not back up current state; rollback aborted.'
 stop_idle_for_update
 if ! restore "$backup"; then
     if restore "$safety" && live_session && reload_and_check; then
         wallpaper_sync "$backup" || true
+        bar_sync "$backup" || true
         start_idle_if_enabled || true
     fi
     die "Restore failed. Pre-rollback snapshot: $safety"
 fi
 printf 'Restored %s (pre-rollback state saved to %s).\n' "$backup" "$safety"
 if live_session; then
-    if ! reload_and_check || ! wallpaper_sync "$safety"; then
+    if ! reload_and_check || ! wallpaper_sync "$safety" || ! bar_sync "$safety"; then
         if restore "$safety" && reload_and_check; then
             wallpaper_sync "$backup" || true
+        bar_sync "$backup" || true
             start_idle_if_enabled || true
         fi
         die "Rollback activation failed; attempted pre-rollback recovery: $safety"

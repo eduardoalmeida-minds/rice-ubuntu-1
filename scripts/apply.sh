@@ -17,6 +17,10 @@ for cmd in hyprpaper rofi; do
 done
 [[ "$(hyprpaper -v)" == *"0.8.3"* ]] || die 'Review Hyprpaper compatibility (target 0.8.3).'
 [[ "$(rofi -version)" == *"2.0.0"* ]] || die 'Review Rofi compatibility (target 2.0.0).'
+for cmd in waybar cava; do
+    command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install waybar cava fonts-font-awesome'
+done
+[[ "$(waybar --version)" == *"0.15.0"* ]] || die 'Review Waybar compatibility (target 0.15.0).'
 [[ "$config_dir" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'Config path contains unsupported characters for native command templates.'
 [[ "$state" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'State path contains unsupported characters for native command templates.'
 python3 -c 'import PIL' >/dev/null 2>&1 || die 'Install the official Ubuntu python3-pil package.'
@@ -28,6 +32,7 @@ else
 fi
 
 wallpaper_preflight || die 'Resolve the wallpaper backend conflict before applying.'
+bar_preflight || die 'Resolve the status bar conflict before applying.'
 # Assemble the whole overlay before writing anything.
 stage="$(mktemp -d -- "$state/stage.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
@@ -45,6 +50,7 @@ desktop_primary="${desktop_fields[3]}"
 desktop_secondary="${desktop_fields[4]}"
 desktop_darkest="$(python3 "$repo_dir/scripts/wallpaper.py" darkest "$stage/rice-ubuntu-1-desktop-theme.toml")"
 [[ "$desktop_darkest" =~ ^[A-F0-9]{6}$ ]] || die 'Invalid desktop shadow swatch.'
+python3 "$repo_dir/scripts/render-bar.py" "$config_dir" "$stage" "$stage/rice-ubuntu-1-desktop-theme.toml" || die 'Waybar generation failed; active files unchanged.'
 lock_surface="${lock_fields[1]}"
 lock_foreground="${lock_fields[2]}"
 lock_primary="${lock_fields[3]}"
@@ -176,7 +182,7 @@ install_session() {
 }
 if install_session && atomic_copy "$stage/rice-ubuntu-1.conf" "$overlay" &&
    atomic_copy "$stage/hyprland.conf" "$main" &&
-   reload_and_check && wallpaper_sync "$backup"; then
+   reload_and_check && wallpaper_sync "$backup" && bar_sync "$backup"; then
     printf 'Rice applied. No configuration errors reported. Test using docs/TESTING.md.\n'
     start_idle_if_enabled || exit 1
     # Start the weather worker in the running session after a successful apply.
@@ -190,6 +196,7 @@ else
     if live_session; then
         if reload_and_check; then
             wallpaper_sync "$stage" || printf 'Restored files; wallpaper recovery needs a new login.\n' >&2
+            bar_sync "$stage" || printf 'Restored files; bar recovery needs a new login.\n' >&2
             start_idle_if_enabled || true
         else
             printf 'Restored files; reload check failed. Log out and back in.\n' >&2

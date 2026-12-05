@@ -38,10 +38,12 @@ printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/playerctl"
 printf '#!/bin/bash\nexit 99\n' > "$tmp/bin/busctl"
 printf '#!/bin/bash\necho hyprpaper v0.8.3\n' > "$tmp/bin/hyprpaper"
 printf '#!/bin/bash\necho Version: 2.0.0\n' > "$tmp/bin/rofi"
+printf '#!/bin/bash\necho Waybar v0.15.0\n' > "$tmp/bin/waybar"
+printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/cava"
 # Mock process discovery: no real daemons are touched.
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/pgrep"
-chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl,hyprpaper,rofi,pgrep}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf)
+chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl,hyprpaper,rofi,waybar,cava,pgrep}
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf rice-ubuntu-1-bar.py rice-ubuntu-1-waybar.jsonc rice-ubuntu-1-waybar.css rice-ubuntu-1-media-menu.xml rice-ubuntu-1-system-menu.xml rice-ubuntu-1-cava.conf)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -172,6 +174,23 @@ for name in ("rice-ubuntu-1-lock.conf", "rice-ubuntu-1-lock-visual.conf"):
     assert set(re.findall(r'rgba?\(([A-F0-9]{6})(?:[A-F0-9]{2})?\)', content)) <= {lock[r] for r in roles}
 assert desktop["image"] in (config / "rice-ubuntu-1-hyprpaper.conf").read_text()
 PY
+grep -Fxq "exec-once = bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh bar-start" "$overlay"
+grep -Fxq "dispatch exec bash $XDG_CONFIG_HOME/hypr/rice-ubuntu-1-session.sh bar-start" "$XDG_STATE_HOME/mock-dispatch.log"
+python3 - "$XDG_CONFIG_HOME/hypr" <<'PY'
+import sys, pathlib, json, tomllib, xml.etree.ElementTree as ET
+config = pathlib.Path(sys.argv[1])
+bar = json.loads((config / "rice-ubuntu-1-waybar.jsonc").read_text().split("*/\n", 1)[1])
+assert bar["fixed-center"] and bar["modules-center"] == ["hyprland/window"]
+desktop = tomllib.loads((config / "rice-ubuntu-1-desktop-theme.toml").read_text())
+style = (config / "rice-ubuntu-1-waybar.css").read_text()
+assert all("#" + desktop[key] in style for key in ("surface", "foreground", "primary", "secondary"))
+for module in ("custom/media", "bluetooth", "pulseaudio", "network", "battery"):
+    data = bar[module]
+    assert data["menu"] == "on-click"
+    menu = ET.parse(data["menu-file"])
+    assert set(data["menu-actions"]) == {obj.attrib["id"] for obj in menu.findall(".//object") if obj.attrib["class"] == "GtkMenuItem"}
+PY
+pass 'native Waybar generation, desktop palette and click menus'
 pass 'independent palette deployment and native wallpaper startup'
 pass 'first apply, session templates and backup'
 bash "$apply"
@@ -215,9 +234,12 @@ for f in rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-lock.conf rice-ubuntu-1-loc
 ! cmp -s "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/rice-ubuntu-1-desktop-theme.toml"
 cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/changed-desktop"
 cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-hyprpaper.conf" "$tmp/changed-paper"
+! cmp -s "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-waybar.css" "$tmp/rice-ubuntu-1-waybar.css"
+cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-waybar.css" "$tmp/changed-bar"
 bash "$apply" --lock "$HOME/Pictures/Wallpapers/other.png"
 cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-desktop-theme.toml" "$tmp/changed-desktop"
 cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-hyprpaper.conf" "$tmp/changed-paper"
+cmp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-waybar.css" "$tmp/changed-bar"
 ! cmp -s "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-theme.toml" "$tmp/rice-ubuntu-1-lock-theme.toml"
 printf 'bad image' > "$HOME/Pictures/Wallpapers/bad.png"
 cp "$XDG_CONFIG_HOME/hypr/rice-ubuntu-1-lock-theme.toml" "$tmp/changed-lock"
