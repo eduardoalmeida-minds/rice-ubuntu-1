@@ -26,11 +26,16 @@ if pgrep -u "$UID" -ax hyprpaper; then echo 'hyprpaper: running'; else echo 'hyp
 paper_log="${XDG_RUNTIME_DIR:-/nonexistent}/rice-ubuntu-1-hyprpaper.log"
 if [[ -r "$paper_log" ]]; then tail -n 12 "$paper_log"; fi
 printf '\n=== Status bar ===\n'
+if python3 -c 'import gi; gi.require_version("Gtk","3.0"); gi.require_version("GtkLayerShell","0.1"); from gi.repository import Gtk, GtkLayerShell' >/dev/null 2>&1; then
+    echo 'Quick settings GTK layer-shell: present'
+else
+    echo 'Quick settings GTK layer-shell: missing (native right-click fallback available)'
+fi
 if pgrep -u "$UID" -ax waybar; then echo 'Waybar: running'; else echo 'Waybar: not running'; fi
 bar_log="${XDG_RUNTIME_DIR:-/nonexistent}/rice-ubuntu-1-waybar.log"
 if [[ -r "$bar_log" ]]; then tail -n 25 "$bar_log"; fi
 printf '\n=== Managed files ===\n'
-for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf rice-ubuntu-1-bar.py rice-ubuntu-1-waybar.jsonc rice-ubuntu-1-waybar.css rice-ubuntu-1-media-menu.xml rice-ubuntu-1-system-menu.xml rice-ubuntu-1-cava.conf; do
+for f in hyprland.conf rice-ubuntu-1.conf rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf rice-ubuntu-1-bar.py rice-ubuntu-1-quick-settings.py rice-ubuntu-1-waybar.jsonc rice-ubuntu-1-waybar.css rice-ubuntu-1-media-menu.xml rice-ubuntu-1-system-menu.xml rice-ubuntu-1-cava.conf; do
     if [[ -f "$config/$f" ]]; then printf '%s: present\n' "$f"; else printf '%s: missing\n' "$f"; fi
 done
 if [[ -f "$state/latest" ]]; then printf 'Latest backup: %s\n' "$(cat -- "$state/latest")"; else printf 'No apply backup yet.\n'; fi

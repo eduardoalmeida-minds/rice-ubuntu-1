@@ -294,7 +294,7 @@ def create_panel(app, ui):
             self.refresh()
 
         def button(self, label, tip, action=None, dismiss=False):
-            button = Gtk.Button(label=label)
+            button = Gtk.Button(label=label) if label else Gtk.Button()
             button.get_style_context().add_class("rice-quick-button")
             button.set_relief(Gtk.ReliefStyle.NONE)
             button.set_tooltip_text(tip)

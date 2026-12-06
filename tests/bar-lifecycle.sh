@@ -27,7 +27,7 @@ kill() {
 }
 bar_sync "$prev"
 [[ ! -e "$tmp/dispatch" ]]
-for f in "${bar_files[@]}" rice-ubuntu-1-bar.py; do echo old > "$config_dir/$f"; done
+for f in "${bar_files[@]}" rice-ubuntu-1-bar.py rice-ubuntu-1-quick-settings.py; do echo old > "$config_dir/$f"; done
 bar_preflight
 bar_sync "$prev"
 grep -Fxq "dispatch exec $bar_launch" "$tmp/dispatch"
@@ -39,7 +39,7 @@ cp "$config_dir/"* "$prev/"
 : > "$tmp/dispatch"
 bar_sync "$prev"
 [[ ! -e "$tmp/signals" && ! -s "$tmp/dispatch" ]]
-echo new > "$bar_style"
+echo new > "$config_dir/rice-ubuntu-1-quick-settings.py"
 bar_sync "$prev"
 [[ "$(cat "$tmp/signals")" == 123 ]]
 grep -Fxq "dispatch exec $bar_launch" "$tmp/dispatch"

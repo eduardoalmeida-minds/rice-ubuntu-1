@@ -20,6 +20,7 @@ if [[ -f "$bar_config" || -f "$backup/rice-ubuntu-1-waybar.jsonc" ]]; then
 fi
 # Preserve the current state too, without changing the selected rollback target.
 safety="$(snapshot)" || die 'Could not back up current state; rollback aborted.'
+bar_close_popup
 stop_idle_for_update
 if ! restore "$backup"; then
     if restore "$safety" && live_session && reload_and_check; then

@@ -21,6 +21,10 @@ for cmd in waybar cava; do
     command -v "$cmd" >/dev/null || die 'Install prerequisites: sudo apt install waybar cava fonts-font-awesome'
 done
 [[ "$(waybar --version)" == *"0.15.0"* ]] || die 'Review Waybar compatibility (target 0.15.0).'
+# Optional only to keep the old native right-click menu and deployment usable.
+if ! python3 -c 'import gi; gi.require_version("Gtk","3.0"); gi.require_version("GtkLayerShell","0.1"); from gi.repository import Gtk, GtkLayerShell' >/dev/null 2>&1; then
+    printf 'Quick-settings popup needs: sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1\nNative right-click fallback remains available.\n' >&2
+fi
 [[ "$config_dir" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'Config path contains unsupported characters for native command templates.'
 [[ "$state" =~ ^[a-zA-Z0-9_./-]+$ ]] || die 'State path contains unsupported characters for native command templates.'
 python3 -c 'import PIL' >/dev/null 2>&1 || die 'Install the official Ubuntu python3-pil package.'
@@ -170,6 +174,7 @@ if ! grep -Fxq -- "$marker" "$main"; then
     printf '\n%s\n%s\n' "$marker" "$source_line" >> "$stage/hyprland.conf"
 fi
 backup="$(snapshot)" || die 'Could not create backup; no changes applied.'
+bar_close_popup
 stop_idle_for_update
 printf '%s\n' "$(basename -- "$backup")" > "$state/latest"
 printf 'Backup: %s\n' "$backup"

@@ -35,12 +35,20 @@ with tempfile.TemporaryDirectory() as tmp:
         assert all(name in bar["hyprland/workspaces"]["format-icons"] for name in r.NAMES)
         for kind, module in (("media", "custom/media"), ("system", "battery")):
             conf = bar[module]
-            assert conf["menu"] == "on-click"
+            assert conf["menu"] == ("on-click" if kind == "media" else "on-click-right")
+            if kind == "system":
+                assert conf["on-click"] == "python3 /home/test/.config/hypr/rice-ubuntu-1-quick-settings.py"
             xml = ET.parse(stage / Path(conf["menu-file"]).name)
             ids = {obj.attrib["id"] for obj in xml.findall(".//object") if obj.attrib["class"] == "GtkMenuItem"}
             assert ids == set(conf["menu-actions"])
             assert all(cmd.startswith("python3 /home/test/.config/hypr/rice-ubuntu-1-bar.py ") for cmd in conf["menu-actions"].values())
+        for module in ("bluetooth", "pulseaudio", "network", "battery"):
+            assert bar[module]["menu"] == "on-click-right"
+            assert bar[module]["on-click"].endswith("/rice-ubuntu-1-quick-settings.py")
+        assert "on-click" not in bar["custom/media"]
         style = (stage / "rice-ubuntu-1-waybar.css").read_text()
+        assert "#rice-quick-settings .rice-quick-panel" in style
+        assert "#rice-quick-settings scale highlight" in style
         assert all("#" + palette[k] in style for k in ROLES)
         assert 0.85 <= r.glass_alpha(palette) <= 1.0
         assert "rice-popup-content 1200ms ease-out 600ms both" in style

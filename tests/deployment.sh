@@ -43,7 +43,7 @@ printf '#!/bin/bash\nexit 0\n' > "$tmp/bin/cava"
 # Mock process discovery: no real daemons are touched.
 printf '#!/bin/bash\nexit 1\n' > "$tmp/bin/pgrep"
 chmod +x "$tmp/bin/"{hyprlock,hypridle,brightnessctl,playerctl,busctl,hyprpaper,rofi,waybar,cava,pgrep}
-session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf rice-ubuntu-1-bar.py rice-ubuntu-1-waybar.jsonc rice-ubuntu-1-waybar.css rice-ubuntu-1-media-menu.xml rice-ubuntu-1-system-menu.xml rice-ubuntu-1-cava.conf)
+session_files=(rice-ubuntu-1-lock.conf rice-ubuntu-1-lock-visual.conf hypridle.conf rice-ubuntu-1-session.sh rice-ubuntu-1-widgets.sh rice-ubuntu-1-media.py rice-ubuntu-1-weather.py rice-ubuntu-1-weather.toml rice-ubuntu-1-brightness.py rice-ubuntu-1-desktop-theme.toml rice-ubuntu-1-lock-theme.toml rice-ubuntu-1-hyprpaper.conf rice-ubuntu-1-bar.py rice-ubuntu-1-quick-settings.py rice-ubuntu-1-waybar.jsonc rice-ubuntu-1-waybar.css rice-ubuntu-1-media-menu.xml rice-ubuntu-1-system-menu.xml rice-ubuntu-1-cava.conf)
 printf '# Original\ninput {\n    sensitivity = 0.1\n}\n' > "$main"
 cp "$main" "$tmp/original"
 pass() { printf 'PASS: %s\n' "$*"; }
@@ -186,11 +186,14 @@ style = (config / "rice-ubuntu-1-waybar.css").read_text()
 assert all("#" + desktop[key] in style for key in ("surface", "foreground", "primary", "secondary"))
 for module in ("custom/media", "bluetooth", "pulseaudio", "network", "battery"):
     data = bar[module]
-    assert data["menu"] == "on-click"
+    assert data["menu"] == ("on-click" if module == "custom/media" else "on-click-right")
+    if module != "custom/media":
+        assert data["on-click"] == f"python3 {config}/rice-ubuntu-1-quick-settings.py"
     menu = ET.parse(data["menu-file"])
     assert set(data["menu-actions"]) == {obj.attrib["id"] for obj in menu.findall(".//object") if obj.attrib["class"] == "GtkMenuItem"}
 PY
-pass 'native Waybar generation, desktop palette and click menus'
+grep -Fxq 'layerrule = match:namespace ^rice-quick-settings$, blur on, ignore_alpha 0.05, no_anim on, above_lock 0' "$overlay"
+pass 'native Waybar generation, desktop palette and right-hand quick settings with native fallback'
 pass 'independent palette deployment and native wallpaper startup'
 pass 'first apply, session templates and backup'
 bash "$apply"

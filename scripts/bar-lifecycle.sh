@@ -40,13 +40,22 @@ bar_preflight() {
     done
 }
 
+# Close the per-session D-Bus application, not arbitrary Python/GTK processes.
+bar_close_popup() {
+    local popup="$config_dir/rice-ubuntu-1-quick-settings.py"
+    if [[ -f "$popup" ]] && live_session; then
+        timeout 3s python3 "$popup" --close || printf 'Quick settings close was not confirmed.\n' >&2
+    fi
+}
+
 bar_sync() {
     local previous="$1" pid rc=0 i file same=true result
     [[ -f "$bar_config" || -f "$previous/rice-ubuntu-1-waybar.jsonc" ]] || return 0
     pid="$(bar_pid)" || rc=$?
     (( rc != 2 )) || return 1
     if [[ $rc == 0 ]]; then
-        for file in "${bar_files[@]}" rice-ubuntu-1-bar.py; do
+        for file in "${bar_files[@]}" rice-ubuntu-1-bar.py rice-ubuntu-1-quick-settings.py; do
+            if [[ ! -e "$config_dir/$file" && ! -e "$previous/$file" ]]; then continue; fi
             cmp -s "$config_dir/$file" "$previous/$file" || same=false
         done
         if [[ -f "$bar_config" && "$same" == true ]]; then

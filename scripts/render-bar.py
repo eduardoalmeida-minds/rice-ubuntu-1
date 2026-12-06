@@ -53,7 +53,10 @@ def build_config(config):
     icons = dict(zip(NAMES, ICONS))
     icons.update({str(i): icon for i, icon in enumerate(ICONS, 1)})
     icons["default"] = "\uf10c"
-    controls = menu("system", SYSTEM)
+    # The reference-layout quick settings panel is opened on left click.
+    # Preserve the original native menu as an explicit right-click fallback.
+    controls = {**menu("system", SYSTEM), "menu": "on-click-right",
+                "on-click": "python3 " + str(config / (PREFIX + "quick-settings.py"))}
     return {
         "name": "rice", "layer": "top", "position": "top", "height": 28,
         # 1536 logical px at 125% on the laptop; symmetric margins approximate 80%.
@@ -184,6 +187,61 @@ menu > menuitem {{
 menuitem:hover {{ background-color: @rice_primary; }}
 menuitem:hover label {{ color: @rice_surface; }}
 menuitem:disabled {{ opacity: 0.5; }}
+
+/* Standalone right-hand panel: share the current Waybar font and palette. */
+window#rice-quick-settings {{ background-color: transparent; background-image: none; }}
+#rice-quick-settings .rice-quick-panel {{
+    background-color: alpha(@rice_surface, {alpha:.2f});
+    background-image: none;
+    border: 1px solid @rice_secondary;
+    border-radius: 8px;
+}}
+#rice-quick-settings button.rice-quick-button {{
+    min-width: 0;
+    min-height: 0;
+    padding: 4px 7px;
+    border: 1px solid alpha(@rice_secondary, 0.35);
+    border-radius: 8px;
+    background-color: mix(@rice_surface, @rice_secondary, 0.10);
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    transition: background-color 180ms ease-out;
+}}
+#rice-quick-settings button.rice-tile-main {{ border-radius: 8px 0 0 8px; }}
+#rice-quick-settings button.rice-tile-arrow {{ border-radius: 0 8px 8px 0; }}
+#rice-quick-settings button.rice-quick-button:hover {{ border-color: @rice_primary; }}
+#rice-quick-settings button.rice-quick-active {{ background-color: @rice_primary; border-color: @rice_primary; }}
+#rice-quick-settings button.rice-quick-active label {{ color: @rice_surface; }}
+#rice-quick-settings button.rice-quick-button:disabled {{ opacity: 0.50; }}
+#rice-quick-settings .rice-quick-subtitle {{ opacity: 0.85; }}
+#rice-quick-settings scale {{ padding: 0 4px; }}
+#rice-quick-settings scale trough {{
+    min-height: 6px;
+    background-color: mix(@rice_surface, @rice_secondary, 0.20);
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+}}
+#rice-quick-settings scale highlight {{
+    background-color: @rice_primary;
+    background-image: none;
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+}}
+#rice-quick-settings scale slider {{
+    min-height: 12px;
+    min-width: 12px;
+    margin: -3px;
+    background-color: @rice_foreground;
+    background-image: none;
+    border: 2px solid @rice_primary;
+    border-radius: 50%;
+    box-shadow: none;
+}}
+#rice-quick-settings scale:disabled {{ opacity: 0.50; }}
 """
 
 
