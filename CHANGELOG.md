@@ -195,3 +195,9 @@
 - Set approved opening timings 200/200/500ms; reverse the same playhead on close and retain the window until animation finishes.
 - Make normal bar toggle, Escape and focus loss animated and duplicate close requests idempotent; preserve immediate explicit deployment/lock dismissal. Cancel pending slider edits while closing.
 - Targeted exact motion and mocked callback checks passed; actual reverse rendering and full deployment pending.
+
+## 2026-12-06 — Shorten quick-settings close and dismiss outside
+
+- Remove closing fade; preserve opening and reverse geometry for 400ms, hiding content immediately.
+- Add temporary transparent per-output click dismissal surfaces scoped to popup lifetime, with no keyboard focus, reservation, dimming or global input hook. Consume outside clicks; clean up on close, failure and output changes.
+- Targeted exact source excerpt and mocked callback tests passed; full deployment and actual Wayland rendering/input routing pending.

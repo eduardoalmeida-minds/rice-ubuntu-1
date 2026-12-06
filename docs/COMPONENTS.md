@@ -57,3 +57,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Right quick settings: one on-demand GTK3 Layer Shell helper, official Ubuntu python3-gi / gir1.2-gtk-3.0 / gir1.2-gtklayershell-0.1 (resolute candidate 0.10.0-1). No second bar or persistent daemon. Reuses desktop palette and existing 11px typography; slider actions use PipeWire and verified Intel logind API. Native right-click system menu is fallback if GUI dependencies are absent. Actual device installation/acceptance pending.
 
 - Quick-settings motion: owner-approved 200/200/500ms opening, reverse close and same-icon toggle. Existing helper and Waybar actions retained; no new dependency or component. Opening/layout positive owner feedback; reverse render and click ordering pending.
+
+- Quick-settings dismissal: geometry-only closing, temporary transparent overlay per active output, no keyboard grab, no exclusive reservation or persistent listener. Existing GTK/Layer Shell dependency and popup helper reused. Actual Wayland input routing pending.
