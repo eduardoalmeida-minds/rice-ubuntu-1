@@ -183,3 +183,9 @@
 - Implement Waybar with desktop-palette gradient, semantic workspace icons, fixed-center application name, real standalone CAVA visualization, telemetry/date/status modules and native click menus.
 - Add slow native GTK content fade trial; defer geometry sequence and rich reference cards. Keep existing global animations and lock/idle behavior.
 - Integrate named bar files into staged deployment, managed process lifecycle and rollback. Exact renderer GTK3 parse/contrast fixture checks and lifecycle tests passed; full integrated and device acceptance pending.
+
+## 2026-12-06 — Match right quick-settings reference
+
+- Keep Waybar/media unchanged; use small official GTK3 Layer Shell panel opened from right-side icons, with native right-click fallback.
+- Implement reference header, volume/brightness sliders, paired tiles and split arrows, shared palette and typography, 800/800/600ms opening animation. Unconfigured actions stay inactive; power opens settings.
+- Add managed helper ownership, close-before-update and regression assertions. Pure extracted logic, exact lifecycle mocks and scoped GTK3 stylesheet parse passed; actual popup and full integrated deployment unverified.

@@ -12,7 +12,7 @@ Phases use the following numbering from the architecture milestone onward. The o
 | 05 | Wallpaper and independent palettes | Manual graphical static picker, independent lock artwork and palette, shared desktop image, native switching and automatic adaptive palette regeneration per context implemented with verified official packages (smooth crossfade deferred until native support becomes available in an appropriate official package); initial desktop/lock integration tested (implemented, device acceptance pending) |
 | 06 | Window appearance | Approved compact geometry, rounding, selective opacity, blur and shadows implemented; device acceptance pending |
 | 07 | Animations | Approved native window/workspace/pop-up transitions implemented; device acceptance pending (shared move/resize, scratchpad fade only) |
-| 08 | Status bar | Initial native Waybar/CAVA bar and owner-approved click menus implemented; fit, controls, spectrum, fade and laptop acceptance pending; rich cards/staged geometry deferred |
+| 08 | Status bar | Waybar/CAVA plus reference-layout right quick-settings popup, sliders and slow staged opening implemented; device fit, controls, spectrum and animation acceptance pending; richer media card still deferred |
 | 09 | Typography | Fonts, icons, cursor |
 | 10 | Terminal | Emulator, shell, prompt, appearance |
 | 11 | Launcher and dock | Application navigation |

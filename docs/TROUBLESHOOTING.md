@@ -73,3 +73,7 @@ Check `apt-cache policy hyprpaper rofi` for required version candidates. Apply r
 ## Phase 08 Waybar
 
 Install official Waybar/CAVA/fonts-font-awesome before applying. If a foreign bar is detected, identify it with pgrep -ax waybar and stop/disable its own startup yourself; do not indiscriminately kill. Check $XDG_RUNTIME_DIR/rice-ubuntu-1-waybar.log for module errors, invalid CSS or menu behavior. Waybar startup dispatch is not proof that a layer appeared. Native GTK menu behavior may vary, and upstream menu freeze fixes after 0.15.0 mean actual click acceptance is essential. If controls fail, inspect optional wpctl/nmcli/bluetoothctl/powerprofilesctl/GNOME settings availability. No unofficial replacement or automatic system changes. Roll back to the prior snapshot if necessary.
+
+## Right quick-settings popup
+
+If left click does not open, install official `python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1` and inspect `tail -n 80 "$XDG_RUNTIME_DIR/rice-ubuntu-1-waybar.log"`. The old native menu remains on right-click. To test directly within Hyprland: `python3 ~/.config/hypr/rice-ubuntu-1-quick-settings.py`; run again to toggle, or append `--close` to request dismissal. Do not kill arbitrary GTK/Python processes. Missing optional tools/services show unavailable or fail safely. Report actual geometry, animation, control or focus problems; use rollback if needed.

@@ -119,3 +119,7 @@ Order: workspace-purpose icons, media, focused app name at exact screen center, 
 ### Click-triggered menu refinement
 
 Owner accepts click instead of hover for Waybar. Requested slow staged expansion remains the target: vertical expansion 800ms, widening 800ms, content fade 600ms. Native menu limitations: no guaranteed geometry animation, album art/progress slider or grid/brightness slider. First implementation is rounded palette glass GtkMenu with discrete actions and an experimental slow content fade (600ms delay + 1200ms easing), pending repeated-opening verification. Retain reference aspirations rather than claim unsupported behavior. Native bar width targets about 80% on eDP-1, 28px height, 8px rounding and 11px font for compact fit. Gradient mixes existing surface with palette accents; adjust opacity for readability. No changes to lock-screen appearance.
+
+### Right popup layout refinement (owner reference)
+
+Use menu_status_icons_right(1).webp for geometry and control positioning only. Current desktop palette, typography and styling remain. Compact top battery and utility row; two horizontal sliders; four rows of paired tiles with split arrow segments at the same places as the reference. The right popup is approximately 334x356 logical px, right-aligned beneath Waybar. Controls fade only after the thin strip extends down and expands leftward to full width (800/800/600ms). Preserve media popup and the bar itself. Unsupported tiles are visibly inactive. Exact rendering needs device review.

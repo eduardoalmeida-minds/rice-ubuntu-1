@@ -109,6 +109,6 @@ One-pixel borders/gaps, squircle rounding, selective utility glass, wallpaper-de
 
 ## Status bar (Phase 08 — initial native implementation)
 
-Waybar with a continuous palette gradient, purpose-based workspace icons, real CAVA visualizer, centered app name, telemetry/date/right status icons, and owner-approved native click menus. Install `sudo apt install waybar cava fonts-font-awesome` before applying. Slow GTK menu content fade is experimental; full staged geometry and reference-card controls remain deferred. See [status bar](docs/STATUS_BAR.md) for setup, limitations and acceptance.
+Waybar with a continuous palette gradient, purpose-based workspace icons, real CAVA visualizer, centered app name and telemetry/date/right status icons. Install `sudo apt install waybar cava fonts-font-awesome python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1` for the bar and reference-layout right quick-settings popup. The right panel uses two sliders, two-column tiles and slow staged animation; right-click retains the native fallback. The media menu remains unchanged. See [status bar](docs/STATUS_BAR.md) for setup, limitations and acceptance.
 
-Run `python3 tests/bar.py` and `bash tests/bar-lifecycle.sh` for the new isolated assertions.
+Run `python3 tests/bar.py`, `python3 tests/quick-settings.py` and `bash tests/bar-lifecycle.sh` for isolated assertions.
