@@ -201,3 +201,9 @@
 - Remove closing fade; preserve opening and reverse geometry for 400ms, hiding content immediately.
 - Add temporary transparent per-output click dismissal surfaces scoped to popup lifetime, with no keyboard focus, reservation, dimming or global input hook. Consume outside clicks; clean up on close, failure and output changes.
 - Targeted exact source excerpt and mocked callback tests passed; full deployment and actual Wayland rendering/input routing pending.
+
+## 2026-12-06 — Normalize focused application names
+
+- Generate a native, case-preserving reverse-domain class fallback with explicit friendly alias priority; ordinary and malformed classes stay unchanged.
+- Preserve fixed-center class format, font, styling, max-length and lifecycle; no new dependencies, poller or background process.
+- Full bar regression suite and separate C++ checks for 31 naming cases passed; deployment assertions extended, live laptop acceptance pending.

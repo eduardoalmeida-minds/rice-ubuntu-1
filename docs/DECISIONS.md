@@ -197,3 +197,7 @@ Owner accepts reference-layout panel and opening animation, and selects 200ms do
 ## Phase 08 — Geometry-only closing and outside click
 
 Owner supersedes previous full reverse animation: retain opening 200/200/500ms, remove fade-out entirely, hide controls immediately and narrow for 200ms then contract height for 200ms. Click anywhere outside, including the opening icon, dismisses with the same close animation. Implementation uses temporary transparent modal dismissal surfaces per output because focus loss alone misses empty desktop clicks. Consume the dismissal click instead of forwarding it; do not introduce global mouse hooks, input capture permissions or a permanent listener. Preserve native right-click fallback when panel is closed, ordinary interaction within an open panel, immediate deployment/lock dismissal and all styling. Actual device acceptance pending.
+
+## Phase 08 — Friendly focused application names
+
+Owner requests generic, case-preserving reverse-domain class normalization at the existing fixed center, preserving friendly aliases and the class (not title) source, font, layout, truncation and other modules. Use native Waybar rewrite rules in the tracked generator. Existing aliases take priority through a generated exclusion; preserve ordinary and unrecognized classes rather than guessing a name or using a window title. Implementation conservatively requires three or more identifier components and a nonnumeric final identifier with a letter/underscore; no new dependencies or helper.
