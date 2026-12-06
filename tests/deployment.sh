@@ -181,6 +181,15 @@ import sys, pathlib, json, tomllib, xml.etree.ElementTree as ET
 config = pathlib.Path(sys.argv[1])
 bar = json.loads((config / "rice-ubuntu-1-waybar.jsonc").read_text().split("*/\n", 1)[1])
 assert bar["fixed-center"] and bar["modules-center"] == ["hyprland/window"]
+window = bar["hyprland/window"]
+assert (window["format"], window["max-length"], window["tooltip"]) == ("{class}", 16, False)
+import re
+fallbacks = [re.compile(pattern, re.IGNORECASE) for pattern, value in window["rewrite"].items() if value == "$1"]
+assert len(fallbacks) == 1
+assert fallbacks[0].fullmatch("com.libretro.RetroArch").group(1) == "RetroArch"
+assert not fallbacks[0].fullmatch("org.gnome.Nautilus")
+assert not fallbacks[0].fullmatch("org.mozilla.firefox")
+assert window["rewrite"][r"^org\.gnome\.Nautilus$"] == "Files"
 desktop = tomllib.loads((config / "rice-ubuntu-1-desktop-theme.toml").read_text())
 style = (config / "rice-ubuntu-1-waybar.css").read_text()
 assert all("#" + desktop[key] in style for key in ("surface", "foreground", "primary", "secondary"))

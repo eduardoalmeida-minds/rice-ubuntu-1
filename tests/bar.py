@@ -2,6 +2,7 @@
 """Offline bar generation, palette, spectrum and safe command tests."""
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -19,6 +20,64 @@ def load(name, path):
     spec.loader.exec_module(module)
     return module
 
+def check_focused_app_name(bar):
+    # Inspect the generated configuration, not a second hardcoded runtime map.
+    assert bar["fixed-center"] is True
+    assert bar["modules-center"] == ["hyprland/window"]
+    module = bar["hyprland/window"]
+    assert (module["format"], module["max-length"], module["tooltip"]) == ("{class}", 16, False)
+    assert set(module) == {"format", "max-length", "tooltip", "rewrite"}
+    rules = [(re.compile(pattern, re.IGNORECASE), replacement)
+             for pattern, replacement in module["rewrite"].items()]
+    fallback = [pattern for pattern, replacement in rules if replacement == "$1"]
+    assert len(fallback) == 1 and fallback[0].groups == 1
+    cases = {
+        "com.libretro.RetroArch": "RetroArch",
+        "org.libretro.RetroArch": "RetroArch",
+        "org.gnome.Loupe": "Loupe",
+        "org.gnome.TextEditor": "TextEditor",
+        "io.github.example.FutureApp": "FutureApp",
+        "net.example-tools.New_App": "New_App",
+        "com.1password.1Password": "1Password",
+        "org.example.lowercase": "lowercase",
+        "ORG.EXAMPLE.MixedCASE": "MixedCASE",
+        "org.example.some-app": "some-app",
+        "org.example.VeryLongApplicationName": "VeryLongApplicationName",
+        "firefox": "Firefox",
+        "firefox-esr": "Firefox",
+        "firefox.example.App": "Firefox",
+        "org.mozilla.firefox": "Firefox",
+        "ORG.MOZILLA.FIREFOX": "Firefox",
+        "kitty": "Kitty",
+        "org.gnome.Nautilus": "Files",
+        "ORG.GNOME.NAUTILUS": "Files",
+        "nautilus": "Files",
+        "code": "VS Code",
+        "org.gnome.Settings": "Settings",
+        "Alacritty": "Alacritty",
+        "unknown-app": "unknown-app",
+        "some.app": "some.app",
+        "python3.12.4": "python3.12.4",
+        "192.168.1.1": "192.168.1.1",
+        "org..App": "org..App",
+        "org.example.": "org.example.",
+        "org.example.Name With Spaces": "org.example.Name With Spaces",
+        "": "",
+    }
+    for original, expected in cases.items():
+        # Waybar uses ECMAScript regex_match (case-insensitive) on the original
+        # formatted value, then regex_replace on the accumulated result.
+        # Model that for the supported anchored/capture-only rule subset.
+        # Non-overlap ensures behavior does not depend on object order.
+        assert sum(pattern.fullmatch(original) is not None for pattern, _ in rules) <= 1, original
+        for ordering in (rules, list(reversed(rules))):
+            actual = original
+            for pattern, replacement in ordering:
+                if pattern.fullmatch(original):
+                    actual = pattern.sub(r"\g<1>" if replacement == "$1" else replacement, actual)
+            assert actual == expected, (original, actual, expected)
+
+
 r = load("render_bar", "scripts/render-bar.py")
 h = load("bar", "config/hypr/session/rice-ubuntu-1-bar.py")
 with tempfile.TemporaryDirectory() as tmp:
@@ -28,7 +87,7 @@ with tempfile.TemporaryDirectory() as tmp:
         palette = extract(Image.new("RGB", (32, 32), color))
         r.render(config, stage, palette)
         bar = json.loads((stage / "rice-ubuntu-1-waybar.jsonc").read_text().split("*/\n", 1)[1])
-        assert bar["fixed-center"] and bar["modules-center"] == ["hyprland/window"]
+        check_focused_app_name(bar)
         assert bar["modules-left"] == ["hyprland/workspaces", "custom/media"]
         assert bar["modules-right"] == ["cpu", "custom/hardware", "memory", "clock", "tray",
                                          "bluetooth", "pulseaudio", "network", "battery"]
@@ -92,4 +151,4 @@ with tempfile.TemporaryDirectory() as tmp:
     with patch.object(h, "run") as call:
         assert not h.system_action("not-an-action")
         call.assert_not_called()
-print("PASS: bar layout, palette, native click menus, spectrum parsing, media capability guards, passive GPU/temperature and logind brightness")
+print("PASS: focused application rewrites, bar layout, palette, native click menus, spectrum parsing, media capability guards, passive GPU/temperature and logind brightness")

@@ -43,6 +43,30 @@ def menu_xml(items):
     return '<?xml version="1.0" encoding="UTF-8"?>\n<!--\n' + MARK + "\n-->\n" + ET.tostring(root, encoding="unicode") + "\n"
 
 
+def focused_app_rewrites():
+    # Keep these anchored, capture-free aliases as the source of truth.
+    aliases = {
+        r"^firefox.*$": "Firefox",
+        r"^org\.mozilla\.firefox$": "Firefox",
+        r"^kitty$": "Kitty",
+        r"^org\.gnome\.Nautilus$": "Files",
+        r"^nautilus$": "Files",
+        r"^code$": "VS Code",
+        r"^org\.gnome\.Settings$": "Settings",
+    }
+    # Waybar 0.15.0 tests each rule against the original value and applies
+    # replacements to the accumulated result. Avoid overlapping an alias,
+    # regardless of JSON object iteration order. Use only noncapturing groups
+    # in the prefix, leaving the application's original spelling in group 1.
+    # Require >=3 identifier components and a nonnumeric final identifier.
+    reverse_domain = (
+        r"^(?!(?:" + "|".join(aliases) + r"))"
+        r"[A-Za-z][A-Za-z0-9-]*\.(?:[A-Za-z0-9_][A-Za-z0-9_-]*\.)+"
+        r"(?=[A-Za-z0-9_-]*[A-Za-z_])([A-Za-z0-9_][A-Za-z0-9_-]*)$"
+    )
+    return {**aliases, reverse_domain: "$1"}
+
+
 def build_config(config):
     if not re.fullmatch(r"/[A-Za-z0-9_./-]+", str(config)):
         raise ValueError("Unsupported native configuration path")
@@ -73,10 +97,7 @@ def build_config(config):
             "format": "{}", "escape": True, "restart-interval": 5, "max-length": 29,
             "exec-on-event": False, **menu("media", MEDIA)},
         "hyprland/window": {"format": "{class}", "max-length": 16, "tooltip": False,
-            "rewrite": {"^firefox.*$": "Firefox", "^org\\.mozilla\\.firefox$": "Firefox",
-                        "^kitty$": "Kitty", "^org\\.gnome\\.Nautilus$": "Files",
-                        "^nautilus$": "Files", "^code$": "VS Code",
-                        "^org\\.gnome\\.Settings$": "Settings"}},
+            "rewrite": focused_app_rewrites()},
         "cpu": {"interval": 3, "format": "CPU {usage}%", "tooltip": True},
         "custom/hardware": {"exec": helper + " hardware", "interval": 10,
                             "return-type": "json", "format": "{}", "escape": True},
