@@ -198,6 +198,8 @@ def create_panel(app, ui):
     class Panel:
         def __init__(self):
             self.closed = False
+            self.ready = False
+            self.had_focus = False
             self.refreshing = False
             self.writing = False
             self.updating = False
@@ -240,9 +242,11 @@ def create_panel(app, ui):
                 Layer.set_respect_close(self.window, True)
             self.window.connect("destroy", self.destroyed)
             self.window.connect("key-press-event", self.key_press)
+            self.window.connect("focus-in-event", self.focus_in)
             self.window.connect("focus-out-event", self.focus_out)
 
             overlay = Gtk.Overlay()
+            self.overlay = overlay
             self.fixed = Gtk.Fixed()
             self.panel = Gtk.EventBox()
             self.panel.get_style_context().add_class("rice-quick-panel")
@@ -268,10 +272,10 @@ def create_panel(app, ui):
             self.tile(grid, 1, "bluetooth", "Bluetooth", toggle_bluetooth, lambda: settings("bluetooth"))
             self.tile(grid, 2, "power", "Power mode", toggle_power, lambda: settings("power"))
             self.tile(grid, 3, "night", "Night light", None)
-            self.tile(grid, 4, "keyboard", "Keyboard", lambda: settings("keyboard"))
+            self.tile(grid, 4, "keyboard", "Keyboard", lambda: settings("keyboard"), lambda: settings("keyboard"))
             self.tile(grid, 5, "airplane", "Airplane mode", None)
-            self.tile(grid, 6, "connect", "GSConnect", None)
-            self.tile(grid, 7, "tiling", "Tiling", None)
+            self.tile(grid, 6, "connect", "GSConnect", None, split=True)
+            self.tile(grid, 7, "tiling", "Tiling", None, split=True)
             self.status = Gtk.Label(label=" ")
             self.status.set_xalign(0)
             self.status.set_ellipsize(Pango.EllipsizeMode.END)
@@ -285,7 +289,7 @@ def create_panel(app, ui):
             self.fixed.set_size_request(self.width, self.height)
             self.fixed.move(self.panel, self.width - THIN, 0)
             self.body.set_opacity(0.0)
-            self.body.set_sensitive(False)
+            self.overlay.set_overlay_pass_through(self.body, True)
             self.window.set_default_size(self.width, self.height)
             self.window.show_all()
             self.started = None
@@ -344,13 +348,13 @@ def create_panel(app, ui):
             self.scales[key] = (scale, value, icon)
             scale.connect("value-changed", lambda widget: self.slider_changed(key, widget, action))
 
-        def tile(self, grid, index, key, title, action, details=None):
+        def tile(self, grid, index, key, title, action, details=None, split=False):
             pair = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             pair.set_hexpand(True)
             main = self.button("", title, action)
             main.set_hexpand(True)
             main.set_size_request(-1, 42)
-            if details:
+            if details or split:
                 main.get_style_context().add_class("rice-tile-main")
             if action is None:
                 main.set_tooltip_text(title + " is not configured")
@@ -370,8 +374,8 @@ def create_panel(app, ui):
             main.add(line)
             pair.pack_start(main, True, True, 0)
             arrow = None
-            if details:
-                arrow = self.button("\uf105", title + " settings", details, True)
+            if details or split:
+                arrow = self.button("\uf105", title + (" settings" if details else " is not configured"), details, True)
                 arrow.get_style_context().add_class("rice-tile-arrow")
                 arrow.set_size_request(30, 42)
                 pair.pack_start(arrow, False, False, 0)
@@ -382,6 +386,8 @@ def create_panel(app, ui):
             if key == "keyboard":
                 main.set_sensitive(bool(shutil.which("gnome-control-center")))
                 subtitle.set_text("Settings" if main.get_sensitive() else "Unavailable")
+                if arrow:
+                    arrow.set_sensitive(main.get_sensitive())
 
         def tick(self, _widget, clock, *_):
             now = clock.get_frame_time() / 1000
@@ -392,7 +398,8 @@ def create_panel(app, ui):
             self.fixed.move(self.panel, self.width - w, 0)
             self.body.set_opacity(alpha)
             if alpha >= 1:
-                self.body.set_sensitive(True)
+                self.ready = True
+                self.overlay.set_overlay_pass_through(self.body, False)
                 return False
             return True
 
@@ -402,8 +409,13 @@ def create_panel(app, ui):
                 return True
             return False
 
+        def focus_in(self, *_):
+            self.had_focus = True
+            return False
+
         def focus_out(self, *_):
-            self.window.destroy()
+            if self.had_focus:
+                self.window.destroy()
             return False
 
         def destroyed(self, *_):
@@ -416,7 +428,7 @@ def create_panel(app, ui):
             self.executor.shutdown(wait=False, cancel_futures=True)
 
         def act(self, action, dismiss=False):
-            if self.closed or self.writing:
+            if self.closed or not self.ready or self.writing:
                 return
             self.writing = True
             self.status.set_text("Applying...")
@@ -438,7 +450,7 @@ def create_panel(app, ui):
             self.executor.submit(action).add_done_callback(lambda f: GLib.idle_add(done, f))
 
         def slider_changed(self, key, widget, action):
-            if self.updating or self.closed:
+            if self.updating or self.closed or not self.ready:
                 return
             value = clamp(widget.get_value())
             self.scales[key][1].set_text(f"{value}%")
@@ -554,7 +566,7 @@ def main():
             return
         try:
             create_panel(app, ui)
-        except (OSError, RuntimeError, ValueError, KeyError) as exc:
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, AttributeError, GLib.Error) as exc:
             print(f"Quick settings: {exc}", file=sys.stderr)
             close()
             app.quit()
