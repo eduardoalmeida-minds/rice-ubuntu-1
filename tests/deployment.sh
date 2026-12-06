@@ -192,7 +192,8 @@ for module in ("custom/media", "bluetooth", "pulseaudio", "network", "battery"):
     menu = ET.parse(data["menu-file"])
     assert set(data["menu-actions"]) == {obj.attrib["id"] for obj in menu.findall(".//object") if obj.attrib["class"] == "GtkMenuItem"}
 PY
-grep -Fxq 'layerrule = match:namespace ^rice-quick-settings$, blur on, ignore_alpha 0.05, no_anim on, above_lock 0' "$overlay"
+grep -Fxq 'layerrule = match:namespace ^rice-quick-settings$, blur on, ignore_alpha 0.05, no_anim on, order -1, above_lock 0' "$overlay"
+grep -Fxq 'layerrule = match:namespace ^rice-quick-dismiss$, blur off, no_anim on, order 1, above_lock 0' "$overlay"
 pass 'native Waybar generation, desktop palette and right-hand quick settings with native fallback'
 pass 'independent palette deployment and native wallpaper startup'
 pass 'first apply, session templates and backup'

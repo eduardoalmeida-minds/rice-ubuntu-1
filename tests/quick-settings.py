@@ -21,33 +21,82 @@ assert 0 < q.animation(650)[2] < 1
 frames = [q.animation(i) for i in range(0, 901, 20)]
 assert all(all(x <= y for x, y in zip(a, b)) for a, b in zip(frames, frames[1:]))
 
-# Closing is the exact opening playhead in reverse, including a mid-open click.
+# Closing drops opacity immediately, then reverses geometry for 400ms.
+assert q.CLOSE_MS == 400
 motion = q.PopupMotion()
 assert motion.advance(1000) == 0
 assert motion.advance(1200) == 200
 assert motion.advance(1400) == 400
 assert motion.advance(1900) == 900 and motion.finished
 assert motion.close() and not motion.finished
-assert motion.advance(5000) == 900  # no jump after waiting fully open
-assert motion.advance(5250) == 650
-assert not motion.close()  # focus loss + bar click must not reset the clock
-assert motion.advance(5500) == 400
+assert motion.advance(5000) == 400  # skip all 500ms of fade
 assert q.animation(motion.elapsed) == (q.WIDTH, q.HEIGHT, 0)
-assert motion.advance(5700) == 200
+assert motion.advance(5100) == 300
+assert not motion.close()  # repeated dismissals cannot restart the clock
+assert motion.advance(5200) == 200
 assert q.animation(motion.elapsed) == (8, q.HEIGHT, 0)
-assert motion.advance(5900) == 0 and motion.finished
+assert motion.advance(5400) == 0 and motion.finished
 assert q.animation(motion.elapsed) == (8, 8, 0)
-for partial in (100, 300, 650):
+for partial in (100, 300, 650, 900):
     motion = q.PopupMotion()
     motion.advance(1000)
     motion.advance(1000 + partial)
     before = q.animation(motion.elapsed)
     assert motion.close()
-    assert q.animation(motion.advance(2000)) == before
-    assert motion.advance(2000 + partial / 2) == partial / 2
-    assert motion.advance(2000 + partial) == 0 and motion.finished
+    remaining = min(partial, q.CLOSE_MS)
+    assert q.animation(motion.advance(2000)) == (*before[:2], 0)
+    assert motion.advance(2000 + remaining / 2) == remaining / 2
+    assert motion.advance(2000 + remaining) == 0 and motion.finished
 motion = q.PopupMotion()
 assert motion.close() and motion.finished  # nothing visible yet
+
+# Model the GTK layer-shell calls without any actual display or input grab.
+from types import SimpleNamespace
+from unittest.mock import Mock
+gtk = Mock()
+gtk.WindowType.TOPLEVEL = "toplevel"
+gdk = SimpleNamespace(EventMask=SimpleNamespace(BUTTON_PRESS_MASK=1))
+layer = Mock()
+layer.Layer.OVERLAY = "overlay"
+layer.KeyboardMode.NONE = "none"
+layer.Edge.TOP, layer.Edge.BOTTOM = "top", "bottom"
+layer.Edge.LEFT, layer.Edge.RIGHT = "left", "right"
+display = Mock()
+display.get_n_monitors.return_value = 2
+display.get_monitor.side_effect = ["monitor-a", "monitor-b"]
+windows = [Mock(), Mock()]
+gtk.Window.side_effect = windows
+close = Mock()
+ui = (gtk, gdk, None, None, layer, None)
+visual = object()
+assert q.dismiss_layers(ui, display, visual, close) == windows
+for window, monitor in zip(windows, ("monitor-a", "monitor-b")):
+    window.set_name.assert_called_once_with("rice-quick-dismiss")
+    window.set_accept_focus.assert_called_once_with(False)
+    window.set_focus_on_map.assert_called_once_with(False)
+    window.set_visual.assert_called_once_with(visual)
+    layer.set_monitor.assert_any_call(window, monitor)
+    layer.set_layer.assert_any_call(window, "overlay")
+    layer.set_exclusive_zone.assert_any_call(window, -1)
+    layer.set_keyboard_mode.assert_any_call(window, "none")
+    for edge in ("top", "bottom", "left", "right"):
+        layer.set_anchor.assert_any_call(window, edge, True)
+    window.add_events.assert_called_once_with(1)
+    signal, callback = window.connect.call_args.args
+    assert signal == "button-press-event" and callback(window, object()) is True
+    window.show_all.assert_called_once()
+assert close.call_count == 2
+# On partial construction failure, release every already-created input surface.
+partial = Mock()
+gtk.Window.side_effect = [partial, RuntimeError("fixture failure")]
+display.get_monitor.side_effect = ["monitor-a", "monitor-b"]
+try:
+    q.dismiss_layers(ui, display, visual, close)
+except RuntimeError:
+    pass
+else:
+    raise AssertionError("Expected failure")
+partial.destroy.assert_called_once()
 
 assert q.app_id("session-A") != q.app_id("session-B")
 assert q.app_id("session-A") == q.app_id("session-A")
@@ -93,4 +142,4 @@ with tempfile.TemporaryDirectory() as tmp:
     (bat / "status").write_text("Charging\n")
     assert q.battery_state(root) == (45, "Charging")
     assert q.battery_label(*q.battery_state(root)) == "\uf0e7 45%"
-print("PASS: quick-settings reference grid, reversible animation stages and idempotent closing, session identity, live-state parsing, guarded toggles and absolute sliders")
+print("PASS: quick-settings reference grid, 400ms geometry-only closing, outside-click layers and idempotent dismissal, session identity, live-state parsing, guarded toggles and absolute sliders")

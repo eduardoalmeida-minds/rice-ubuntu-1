@@ -47,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert bar[module]["on-click"].endswith("/rice-ubuntu-1-quick-settings.py")
         assert "on-click" not in bar["custom/media"]
         style = (stage / "rice-ubuntu-1-waybar.css").read_text()
+        assert "window#rice-quick-dismiss" in style
         assert "#rice-quick-settings .rice-quick-panel" in style
         assert "#rice-quick-settings scale highlight" in style
         assert all("#" + palette[k] in style for k in ROLES)

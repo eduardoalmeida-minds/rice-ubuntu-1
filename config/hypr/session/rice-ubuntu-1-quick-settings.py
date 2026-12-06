@@ -20,7 +20,8 @@ SPEC.loader.exec_module(bar)
 
 WIDTH, HEIGHT, THIN = 334, 356, 8
 DOWN_MS, WIDE_MS, FADE_MS = 200, 200, 500
-TOTAL_MS = DOWN_MS + WIDE_MS + FADE_MS
+CLOSE_MS = DOWN_MS + WIDE_MS
+TOTAL_MS = CLOSE_MS + FADE_MS
 SINK = "@" + "DEFAULT_AUDIO_SINK" + "@"
 BACKLIGHT = Path("/sys/class/backlight/intel_backlight")
 TILES = ("wifi", "bluetooth", "power", "night", "keyboard", "airplane", "connect", "tiling")
@@ -55,7 +56,7 @@ def animation(elapsed_ms, width=WIDTH, height=HEIGHT):
 
 
 class PopupMotion:
-    """A reversible playhead shared by opening and closing frames."""
+    """Reverse the geometry playhead, skipping the content fade on close."""
     def __init__(self):
         self.elapsed = 0.0
         self.closing = False
@@ -75,6 +76,7 @@ class PopupMotion:
         if self.closing:
             return False
         self.closing = True
+        self.elapsed = min(self.elapsed, CLOSE_MS)
         self.previous_ms = None
         return True
 
@@ -216,6 +218,50 @@ def load_ui():
     return Gtk, Gdk, GLib, Gio, GtkLayerShell, Pango
 
 
+def dismiss_layers(ui, display, visual, request_close):
+    """Temporary transparent pointer surfaces; no keyboard grab or global hooks."""
+    Gtk, Gdk, GLib, Gio, Layer, Pango = ui
+    windows = []
+
+    def outside_press(_widget, _event):
+        request_close()
+        return True  # the dismissal click is consumed, never synthesized
+
+    try:
+        for index in range(display.get_n_monitors()):
+            monitor = display.get_monitor(index)
+            if monitor is None:
+                continue
+            window = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+            windows.append(window)
+            window.set_name("rice-quick-dismiss")
+            window.set_decorated(False)
+            window.set_accept_focus(False)
+            window.set_focus_on_map(False)
+            window.set_app_paintable(True)
+            window.set_visual(visual)
+            Layer.init_for_window(window)
+            Layer.set_namespace(window, "rice-quick-dismiss")
+            Layer.set_monitor(window, monitor)
+            Layer.set_layer(window, Layer.Layer.OVERLAY)
+            for edge in (Layer.Edge.TOP, Layer.Edge.BOTTOM, Layer.Edge.LEFT, Layer.Edge.RIGHT):
+                Layer.set_anchor(window, edge, True)
+            # Cover reserved areas too, without reserving any space ourselves.
+            Layer.set_exclusive_zone(window, -1)
+            Layer.set_keyboard_mode(window, Layer.KeyboardMode.NONE)
+            window.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            window.connect("button-press-event", outside_press)
+        if not windows:
+            raise RuntimeError("No active outputs for quick settings")
+        for window in windows:
+            window.show_all()
+        return windows
+    except Exception:
+        for window in windows:
+            window.destroy()
+        raise
+
+
 def create_panel(app, ui):
     Gtk, Gdk, GLib, Gio, Layer, Pango = ui
     screen = Gdk.Screen.get_default()
@@ -232,6 +278,8 @@ def create_panel(app, ui):
             self.motion = PopupMotion()
             self.tick_running = False
             self.had_focus = False
+            self.dismiss_windows = []
+            self.monitor_handlers = []
             self.refreshing = False
             self.writing = False
             self.updating = False
@@ -252,7 +300,8 @@ def create_panel(app, ui):
             self.window.set_visual(visual)
             Layer.init_for_window(self.window)
             Layer.set_namespace(self.window, "rice-quick-settings")
-            Layer.set_layer(self.window, Layer.Layer.TOP)
+            # The scoped Hyprland layer order keeps the panel above its backdrop.
+            Layer.set_layer(self.window, Layer.Layer.OVERLAY)
             Layer.set_anchor(self.window, Layer.Edge.TOP, True)
             Layer.set_anchor(self.window, Layer.Edge.RIGHT, True)
             Layer.set_exclusive_zone(self.window, 0)
@@ -262,6 +311,7 @@ def create_panel(app, ui):
             config = json.loads((ROOT / "rice-ubuntu-1-waybar.jsonc").read_text().split("*/\n", 1)[1])
             Layer.set_margin(self.window, Layer.Edge.RIGHT, int(config["margin-right"]))
             display = Gdk.Display.get_default()
+            self.display = display
             try:
                 cursor = json.loads(run("hyprctl", "-j", "cursorpos") or "{}")
                 monitor = display.get_monitor_at_point(int(cursor["x"]), int(cursor["y"]))
@@ -276,6 +326,8 @@ def create_panel(app, ui):
             self.window.connect("key-press-event", self.key_press)
             self.window.connect("focus-in-event", self.focus_in)
             self.window.connect("focus-out-event", self.focus_out)
+            self.window.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            self.window.connect("button-press-event", self.panel_press)
 
             overlay = Gtk.Overlay()
             self.overlay = overlay
@@ -323,6 +375,9 @@ def create_panel(app, ui):
             self.body.set_opacity(0.0)
             self.overlay.set_overlay_pass_through(self.body, True)
             self.window.set_default_size(self.width, self.height)
+            self.dismiss_windows = dismiss_layers(ui, display, visual, self.request_close)
+            for event in ("monitor-added", "monitor-removed"):
+                self.monitor_handlers.append(display.connect(event, self.outputs_changed))
             self.window.show_all()
             if self.closed:
                 return
@@ -447,6 +502,7 @@ def create_panel(app, ui):
             if self.closed or not self.motion.close():
                 return
             self.ready = False
+            self.body.set_opacity(0.0)
             self.overlay.set_overlay_pass_through(self.body, True)
             # Do not apply pending slider edits after dismissal begins.
             for source in self.timers.values():
@@ -456,6 +512,18 @@ def create_panel(app, ui):
                 self.window.destroy()
             else:
                 self.start_tick()
+
+        def panel_press(self, _widget, _event):
+            # The fixed-size surface includes transparent space during opening.
+            # A click there must still dismiss the partially revealed popup.
+            if not self.ready:
+                self.request_close()
+                return True
+            return False
+
+        def outputs_changed(self, *_):
+            # Drop stale input surfaces immediately on topology changes.
+            self.window.destroy()
 
         def key_press(self, _widget, event):
             if event.keyval == Gdk.KEY_Escape:
@@ -474,6 +542,12 @@ def create_panel(app, ui):
 
         def destroyed(self, *_):
             self.closed = True
+            for handler in self.monitor_handlers:
+                self.display.disconnect(handler)
+            self.monitor_handlers.clear()
+            for window in self.dismiss_windows:
+                window.destroy()
+            self.dismiss_windows.clear()
             if hasattr(self, "poll"):
                 GLib.source_remove(self.poll)
             for source in self.timers.values():

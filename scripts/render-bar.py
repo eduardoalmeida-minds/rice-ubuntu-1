@@ -189,7 +189,12 @@ menuitem:hover label {{ color: @rice_surface; }}
 menuitem:disabled {{ opacity: 0.5; }}
 
 /* Standalone right-hand panel: share the current Waybar font and palette. */
-window#rice-quick-settings {{ background-color: transparent; background-image: none; }}
+window#rice-quick-settings, window#rice-quick-dismiss {{
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}}
 #rice-quick-settings .rice-quick-panel {{
     background-color: alpha(@rice_surface, {alpha:.2f});
     background-image: none;
