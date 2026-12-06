@@ -19,7 +19,8 @@ bar = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bar)
 
 WIDTH, HEIGHT, THIN = 334, 356, 8
-DOWN_MS, WIDE_MS, FADE_MS = 800, 800, 600
+DOWN_MS, WIDE_MS, FADE_MS = 200, 200, 500
+TOTAL_MS = DOWN_MS + WIDE_MS + FADE_MS
 SINK = "@" + "DEFAULT_AUDIO_SINK" + "@"
 BACKLIGHT = Path("/sys/class/backlight/intel_backlight")
 TILES = ("wifi", "bluetooth", "power", "night", "keyboard", "airplane", "connect", "tiling")
@@ -51,6 +52,35 @@ def animation(elapsed_ms, width=WIDTH, height=HEIGHT):
     w = round(THIN + (width - THIN) * ease((elapsed_ms - DOWN_MS) / WIDE_MS))
     opacity = ease((elapsed_ms - DOWN_MS - WIDE_MS) / FADE_MS)
     return w, h, opacity
+
+
+class PopupMotion:
+    """A reversible playhead shared by opening and closing frames."""
+    def __init__(self):
+        self.elapsed = 0.0
+        self.closing = False
+        self.previous_ms = None
+
+    def advance(self, now_ms):
+        if self.previous_ms is not None:
+            delta = max(0.0, now_ms - self.previous_ms)
+            direction = -1 if self.closing else 1
+            self.elapsed = max(0.0, min(TOTAL_MS, self.elapsed + direction * delta))
+        self.previous_ms = now_ms
+        return self.elapsed
+
+    def close(self):
+        # Focus loss and a subsequent Waybar activation can be the same click.
+        # Treat them as one dismissal; never restart/reopen a closing panel.
+        if self.closing:
+            return False
+        self.closing = True
+        self.previous_ms = None
+        return True
+
+    @property
+    def finished(self):
+        return self.elapsed <= 0 if self.closing else self.elapsed >= TOTAL_MS
 
 
 def app_id(signature):
@@ -199,6 +229,8 @@ def create_panel(app, ui):
         def __init__(self):
             self.closed = False
             self.ready = False
+            self.motion = PopupMotion()
+            self.tick_running = False
             self.had_focus = False
             self.refreshing = False
             self.writing = False
@@ -292,8 +324,9 @@ def create_panel(app, ui):
             self.overlay.set_overlay_pass_through(self.body, True)
             self.window.set_default_size(self.width, self.height)
             self.window.show_all()
-            self.started = None
-            self.window.add_tick_callback(self.tick)
+            if self.closed:
+                return
+            self.start_tick()
             self.poll = GLib.timeout_add_seconds(3, self.refresh)
             self.refresh()
 
@@ -389,23 +422,44 @@ def create_panel(app, ui):
                 if arrow:
                     arrow.set_sensitive(main.get_sensitive())
 
+        def start_tick(self):
+            if not self.closed and not self.tick_running:
+                self.tick_running = True
+                self.window.add_tick_callback(self.tick)
+
         def tick(self, _widget, clock, *_):
-            now = clock.get_frame_time() / 1000
-            if self.started is None:
-                self.started = now
-            w, h, alpha = animation(now - self.started, self.width, self.height)
+            elapsed = self.motion.advance(clock.get_frame_time() / 1000)
+            w, h, alpha = animation(elapsed, self.width, self.height)
             self.panel.set_size_request(w, h)
             self.fixed.move(self.panel, self.width - w, 0)
             self.body.set_opacity(alpha)
-            if alpha >= 1:
-                self.ready = True
-                self.overlay.set_overlay_pass_through(self.body, False)
+            if self.motion.finished:
+                self.tick_running = False
+                if self.motion.closing:
+                    self.window.destroy()
+                else:
+                    self.ready = True
+                    self.overlay.set_overlay_pass_through(self.body, False)
                 return False
             return True
 
+        def request_close(self):
+            if self.closed or not self.motion.close():
+                return
+            self.ready = False
+            self.overlay.set_overlay_pass_through(self.body, True)
+            # Do not apply pending slider edits after dismissal begins.
+            for source in self.timers.values():
+                GLib.source_remove(source)
+            self.timers.clear()
+            if self.motion.finished:
+                self.window.destroy()
+            else:
+                self.start_tick()
+
         def key_press(self, _widget, event):
             if event.keyval == Gdk.KEY_Escape:
-                self.window.destroy()
+                self.request_close()
                 return True
             return False
 
@@ -415,7 +469,7 @@ def create_panel(app, ui):
 
         def focus_out(self, *_):
             if self.had_focus:
-                self.window.destroy()
+                self.request_close()
             return False
 
         def destroyed(self, *_):
@@ -433,7 +487,7 @@ def create_panel(app, ui):
             self.writing = True
             self.status.set_text("Applying...")
             def done(future):
-                if self.closed:
+                if self.closed or self.motion.closing:
                     return False
                 self.writing = False
                 try:
@@ -443,7 +497,7 @@ def create_panel(app, ui):
                     ok = False
                 self.status.set_text(" " if ok else "Action unavailable or failed")
                 if ok and dismiss:
-                    self.window.destroy()
+                    self.request_close()
                 else:
                     self.refresh()
                 return False
@@ -458,7 +512,7 @@ def create_panel(app, ui):
             if key in self.timers:
                 GLib.source_remove(self.timers.pop(key))
             def commit():
-                if self.closed:
+                if self.closed or self.motion.closing:
                     return False
                 if self.writing:
                     return True
@@ -482,7 +536,7 @@ def create_panel(app, ui):
         def refresh(self):
             if self.closed:
                 return False
-            if self.refreshing or self.writing:
+            if self.motion.closing or self.refreshing or self.writing:
                 return True
             self.refreshing = True
             def done(future):
@@ -498,6 +552,8 @@ def create_panel(app, ui):
                     return False
                 if data["locked"]:
                     self.window.destroy()
+                    return False
+                if self.motion.closing:
                     return False
                 self.updating = True
                 for key in ("volume", "brightness"):
@@ -554,6 +610,8 @@ def main():
             pass  # no open popup (or session bus unavailable)
         return 0
     app = Gtk.Application(application_id=identifier)
+    panel = None
+    # The explicit deployment/rollback D-Bus action remains immediate.
     def close(*_):
         for window in app.get_windows():
             window.destroy()
@@ -561,11 +619,13 @@ def main():
     action.connect("activate", close)
     app.add_action(action)
     def activate(*_):
+        nonlocal panel
         if app.get_windows():
-            close()
+            if panel is not None:
+                panel.request_close()
             return
         try:
-            create_panel(app, ui)
+            panel = create_panel(app, ui)
         except (OSError, RuntimeError, ValueError, KeyError, TypeError, AttributeError, GLib.Error) as exc:
             print(f"Quick settings: {exc}", file=sys.stderr)
             close()

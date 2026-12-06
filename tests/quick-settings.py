@@ -10,15 +10,45 @@ spec = importlib.util.spec_from_file_location("quick", ROOT / "config/hypr/sessi
 q = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(q)
 assert q.TILES == ("wifi", "bluetooth", "power", "night", "keyboard", "airplane", "connect", "tiling")
+assert (q.DOWN_MS, q.WIDE_MS, q.FADE_MS, q.TOTAL_MS) == (200, 200, 500, 900)
 assert q.animation(0) == (8, 8, 0)
-assert q.animation(800) == (8, q.HEIGHT, 0)
-assert q.animation(1600) == (q.WIDTH, q.HEIGHT, 0)
-assert q.animation(2200) == (q.WIDTH, q.HEIGHT, 1)
-assert q.animation(400)[0] == 8
-assert q.animation(1200)[1] == q.HEIGHT
-assert 0 < q.animation(1900)[2] < 1
-frames = [q.animation(i) for i in range(0, 2201, 20)]
+assert q.animation(200) == (8, q.HEIGHT, 0)
+assert q.animation(400) == (q.WIDTH, q.HEIGHT, 0)
+assert q.animation(900) == (q.WIDTH, q.HEIGHT, 1)
+assert q.animation(100)[0] == 8
+assert q.animation(300)[1] == q.HEIGHT
+assert 0 < q.animation(650)[2] < 1
+frames = [q.animation(i) for i in range(0, 901, 20)]
 assert all(all(x <= y for x, y in zip(a, b)) for a, b in zip(frames, frames[1:]))
+
+# Closing is the exact opening playhead in reverse, including a mid-open click.
+motion = q.PopupMotion()
+assert motion.advance(1000) == 0
+assert motion.advance(1200) == 200
+assert motion.advance(1400) == 400
+assert motion.advance(1900) == 900 and motion.finished
+assert motion.close() and not motion.finished
+assert motion.advance(5000) == 900  # no jump after waiting fully open
+assert motion.advance(5250) == 650
+assert not motion.close()  # focus loss + bar click must not reset the clock
+assert motion.advance(5500) == 400
+assert q.animation(motion.elapsed) == (q.WIDTH, q.HEIGHT, 0)
+assert motion.advance(5700) == 200
+assert q.animation(motion.elapsed) == (8, q.HEIGHT, 0)
+assert motion.advance(5900) == 0 and motion.finished
+assert q.animation(motion.elapsed) == (8, 8, 0)
+for partial in (100, 300, 650):
+    motion = q.PopupMotion()
+    motion.advance(1000)
+    motion.advance(1000 + partial)
+    before = q.animation(motion.elapsed)
+    assert motion.close()
+    assert q.animation(motion.advance(2000)) == before
+    assert motion.advance(2000 + partial / 2) == partial / 2
+    assert motion.advance(2000 + partial) == 0 and motion.finished
+motion = q.PopupMotion()
+assert motion.close() and motion.finished  # nothing visible yet
+
 assert q.app_id("session-A") != q.app_id("session-B")
 assert q.app_id("session-A") == q.app_id("session-A")
 with patch.object(q, "run", return_value="Volume: 0.42 [MUTED]"):
@@ -63,4 +93,4 @@ with tempfile.TemporaryDirectory() as tmp:
     (bat / "status").write_text("Charging\n")
     assert q.battery_state(root) == (45, "Charging")
     assert q.battery_label(*q.battery_state(root)) == "\uf0e7 45%"
-print("PASS: quick-settings reference grid, three animation stages, session identity, live-state parsing, guarded toggles and absolute sliders")
+print("PASS: quick-settings reference grid, reversible animation stages and idempotent closing, session identity, live-state parsing, guarded toggles and absolute sliders")
