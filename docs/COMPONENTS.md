@@ -55,3 +55,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Phase 08 initial status bar: Waybar 0.15.0-1, standalone CAVA 0.10.7+dfsg-1 and Ubuntu fonts-font-awesome selected; laptop installation and native acceptance pending. Generated named bar JSONC, CSS, GtkMenu XML and CAVA config under Hyprland config directory; helper uses existing Python/playerctl/logind. Native click menus, not rich hover cards. No custom GTK framework.
 
 - Right quick settings: one on-demand GTK3 Layer Shell helper, official Ubuntu python3-gi / gir1.2-gtk-3.0 / gir1.2-gtklayershell-0.1 (resolute candidate 0.10.0-1). No second bar or persistent daemon. Reuses desktop palette and existing 11px typography; slider actions use PipeWire and verified Intel logind API. Native right-click system menu is fallback if GUI dependencies are absent. Actual device installation/acceptance pending.
+
+- Quick-settings motion: owner-approved 200/200/500ms opening, reverse close and same-icon toggle. Existing helper and Waybar actions retained; no new dependency or component. Opening/layout positive owner feedback; reverse render and click ordering pending.

@@ -189,3 +189,9 @@
 - Keep Waybar/media unchanged; use small official GTK3 Layer Shell panel opened from right-side icons, with native right-click fallback.
 - Implement reference header, volume/brightness sliders, paired tiles and split arrows, shared palette and typography, 800/800/600ms opening animation. Unconfigured actions stay inactive; power opens settings.
 - Add managed helper ownership, close-before-update and regression assertions. Pure extracted logic, exact lifecycle mocks and scoped GTK3 stylesheet parse passed; actual popup and full integrated deployment unverified.
+
+## 2026-12-06 — Refine quick-settings opening and reverse close
+
+- Set approved opening timings 200/200/500ms; reverse the same playhead on close and retain the window until animation finishes.
+- Make normal bar toggle, Escape and focus loss animated and duplicate close requests idempotent; preserve immediate explicit deployment/lock dismissal. Cancel pending slider edits while closing.
+- Targeted exact motion and mocked callback checks passed; actual reverse rendering and full deployment pending.
