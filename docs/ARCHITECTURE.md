@@ -135,3 +135,5 @@ The existing scripts/render-bar.py generator owns all focused-name behavior thro
 ### Picture-in-picture defaults
 
 80-window-appearance.conf owns the native initial-title float/pin rule for PiP; 40-keybindings.conf still owns the manual float and pin dispatchers. The new rule uses the existing generated overlay and snapshot/restore path. No additional process, package, managed path or window-title listener. Static matching is limited to recognized initial PiP titles; ordinary browser windows are not deliberately matched by class alone.
+
+Firefox PiP sizing is a separate static rule in 80-window-appearance.conf using both initial_class and initial_title and native size 368 207. Generic PiP float/pin remains independent; no new file, service, browser modification or dynamic resize constraints. Existing apply and rollback own the rule.

@@ -140,3 +140,7 @@ Run `python3 tests/bar.py`. The generated JSONC is checked across all six existi
 ### Automatic PiP regression
 
 `tests/deployment.sh` checks the exact native rule, preservation of the manual toggle shortcuts, positive PiP title fixtures and negative ordinary/malformed title fixtures in the generated overlay. Static selector checks passed; full deployment and live PiP acceptance have not been run. Confirm `hyprctl configerrors` is empty after apply.
+
+### Compact Firefox PiP size
+
+After apply, reopen a seekable 16:9 Firefox video in PiP. Hover over the player and confirm its native progress/seek bar is available at the requested compact 368x207 logical-pixel initial size. Inspect hyprctl activewindow for actual size, floating and pinned state. Confirm manual resizing is allowed, regular Firefox windows and other apps are unaffected, and PiP follows workspaces as before. Test a differently proportioned video; client aspect/minimum size and scaling may adjust actual dimensions. If bar is absent, record actual size, Firefox version and viewport behavior before tuning. Static 12 class/title fixtures and dimension checks passed; full deployment and actual GUI behavior pending.

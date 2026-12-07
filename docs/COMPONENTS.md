@@ -60,4 +60,4 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 
 - Quick-settings dismissal: geometry-only closing, temporary transparent overlay per active output, no keyboard grab, no exclusive reservation or persistent listener. Existing GTK/Layer Shell dependency and popup helper reused. Actual Wayland input routing pending.
 
-- Picture-in-picture: native Hyprland static float/pin defaults for recognized initial PiP titles in 80-window-appearance.conf; existing Super+V and Super+Shift+P remain available. No separate helper or dependency.
+- Picture-in-picture: native Hyprland static float/pin defaults for recognized initial PiP titles in 80-window-appearance.conf; Firefox-only initial size 368x207 logical px for progress-bar visibility. Existing Super+V, Super+Shift+P and manual resizing remain available. No separate helper or dependency.

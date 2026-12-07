@@ -212,3 +212,8 @@
 
 - Set native floating and pinning defaults for new PiP windows using exact initial-title matching.
 - Keep existing manual float and pin shortcuts, other window behavior and pull/apply workflow. Add deployment regression checks and document the static-title limitation. Static checks passed; device acceptance pending.
+
+## 2026-12-07 — Compact Firefox picture-in-picture
+
+- Add Firefox-only initial size 368x207 logical px based on upstream seek-bar visibility thresholds, retaining generic float/pin defaults and manual resizing.
+- Add deployment assertions and document the chosen size and actual viewport verification needs. Static checks passed; full deployment and laptop test pending.

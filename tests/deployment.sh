@@ -109,6 +109,38 @@ for title in ("Mozilla Firefox", "YouTube - Mozilla Firefox", "Picture-in-Pictur
     assert not re.fullmatch(selector, title), title
 PY
 pass 'PiP float and pin defaults scoped to initial PiP titles'
+[[ "$(grep -Fxc 'windowrule = match:initial_class (?i)^(firefox.*|org\.mozilla\.firefox)$, match:initial_title (?i)^(picture[- ]in[- ]picture|pip)$, size 368 207' "$overlay")" == 1 ]]
+python3 - "$overlay" <<'PY'
+import pathlib, re, sys
+lines = pathlib.Path(sys.argv[1]).read_text().splitlines()
+rules = [line for line in lines if line.startswith("windowrule = ") and ", size " in line]
+pip_sizes = [line for line in rules if "match:initial_title" in line and "picture" in line]
+assert len(pip_sizes) == 1
+class_selector, title_selector, size = pip_sizes[0].removeprefix("windowrule = ").split(", ")
+class_selector = class_selector.removeprefix("match:initial_class ")
+title_selector = title_selector.removeprefix("match:initial_title ")
+width, height = map(int, size.removeprefix("size ").split())
+assert (width, height) == (368, 207)
+assert width > 300 and height > 200 and width * 9 == height * 16
+cases = (
+    ("firefox", "Picture-in-Picture", True),
+    ("firefox-esr", "Picture in picture", True),
+    ("org.mozilla.firefox", "Picture-in-Picture", True),
+    ("ORG.MOZILLA.FIREFOX", "PiP", True),
+    ("firefox", "YouTube - Mozilla Firefox", False),
+    ("firefox", "Picture-in-Picture tutorial", False),
+    ("firefox", "", False),
+    ("chromium", "Picture-in-Picture", False),
+    ("mpv", "PiP", False),
+    ("kitty", "Picture-in-Picture", False),
+    ("org.example.firefox", "Picture-in-Picture", False),
+    ("firefox", "PictureXinYpicture", False),
+)
+for app, title, expected in cases:
+    actual = bool(re.fullmatch(class_selector, app) and re.fullmatch(title_selector, title))
+    assert actual == expected, (app, title)
+PY
+pass 'compact Firefox-only PiP initial size above seek-bar thresholds'
 cp "$main" "$tmp/managed-main"
 cp "$overlay" "$tmp/managed-overlay"
 for f in "${session_files[@]}"; do

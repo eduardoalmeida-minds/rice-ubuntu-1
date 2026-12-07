@@ -115,4 +115,4 @@ Run `python3 tests/bar.py`, `python3 tests/quick-settings.py` and `bash tests/ba
 
 ### Picture-in-picture
 
-New windows with recognized Picture-in-Picture/PiP initial titles open floating and pinned, so they follow workspace changes on their current monitor. Super+V and Super+Shift+P remain manual toggles; reopen an existing PiP after applying the rule.
+New windows with recognized Picture-in-Picture/PiP initial titles open floating and pinned, so they follow workspace changes on their current monitor. Firefox PiP targets a compact 368x207 logical-pixel opening size above Firefox's native seek-bar visibility thresholds; manual resizing remains available. Super+V and Super+Shift+P remain manual toggles; reopen an existing PiP after applying the rule.
