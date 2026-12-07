@@ -207,3 +207,8 @@
 - Generate a native, case-preserving reverse-domain class fallback with explicit friendly alias priority; ordinary and malformed classes stay unchanged.
 - Preserve fixed-center class format, font, styling, max-length and lifecycle; no new dependencies, poller or background process.
 - Full bar regression suite and separate C++ checks for 31 naming cases passed; deployment assertions extended, live laptop acceptance pending.
+
+## 2026-12-07 — Automatic picture-in-picture behavior
+
+- Set native floating and pinning defaults for new PiP windows using exact initial-title matching.
+- Keep existing manual float and pin shortcuts, other window behavior and pull/apply workflow. Add deployment regression checks and document the static-title limitation. Static checks passed; device acceptance pending.

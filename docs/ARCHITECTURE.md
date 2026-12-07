@@ -131,3 +131,7 @@ Outside-click refinement: temporary rice-quick-dismiss overlay windows use all f
 ### Phase 08 focused application normalization
 
 The existing scripts/render-bar.py generator owns all focused-name behavior through focused_app_rewrites(). It emits native hyprland/window rewrite rules with an explicit capture-free alias map and a nonoverlapping reverse-domain fallback. The module remains event-driven inside Waybar; no separate process, polling interval, managed destination, dependency or lifecycle change. The existing apply path generates the named bar config, detects changes and restarts the owned bar when required; rollback remains unchanged. See STATUS_BAR.md.
+
+### Picture-in-picture defaults
+
+80-window-appearance.conf owns the native initial-title float/pin rule for PiP; 40-keybindings.conf still owns the manual float and pin dispatchers. The new rule uses the existing generated overlay and snapshot/restore path. No additional process, package, managed path or window-title listener. Static matching is limited to recognized initial PiP titles; ordinary browser windows are not deliberately matched by class alone.

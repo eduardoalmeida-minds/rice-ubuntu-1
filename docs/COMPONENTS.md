@@ -59,3 +59,5 @@ Status: confirmed installed/running, configured but unverified, provisional, or 
 - Quick-settings motion: owner-approved 200/200/500ms opening, reverse close and same-icon toggle. Existing helper and Waybar actions retained; no new dependency or component. Opening/layout positive owner feedback; reverse render and click ordering pending.
 
 - Quick-settings dismissal: geometry-only closing, temporary transparent overlay per active output, no keyboard grab, no exclusive reservation or persistent listener. Existing GTK/Layer Shell dependency and popup helper reused. Actual Wayland input routing pending.
+
+- Picture-in-picture: native Hyprland static float/pin defaults for recognized initial PiP titles in 80-window-appearance.conf; existing Super+V and Super+Shift+P remain available. No separate helper or dependency.

@@ -94,6 +94,21 @@ grep -Fxq 'windowrule = match:fullscreen true, opacity 1.0 override 1.0 override
 pass 'selective glass, shadow and animation configuration deployed'
 [[ "$(grep -Fxc 'bind = SUPER SHIFT, P, pin, active' "$overlay")" == 1 ]]
 pass 'native PiP pin toggle deployed'
+[[ "$(grep -Fxc 'bind = SUPER, V, togglefloating, ' "$overlay")" == 1 ]]
+[[ "$(grep -Fxc 'windowrule = match:initial_title (?i)^(picture[- ]in[- ]picture|pip)$, float on, pin on' "$overlay")" == 1 ]]
+python3 - "$overlay" <<'PY'
+import pathlib, re, sys
+rules = [line for line in pathlib.Path(sys.argv[1]).read_text().splitlines()
+         if line.startswith("windowrule = ") and ", float on, pin on" in line]
+assert len(rules) == 1
+selector = rules[0].split("match:initial_title ", 1)[1].split(", ", 1)[0]
+for title in ("Picture-in-Picture", "Picture in picture", "PiP", "PICTURE-IN-PICTURE"):
+    assert re.fullmatch(selector, title), title
+for title in ("Mozilla Firefox", "YouTube - Mozilla Firefox", "Picture-in-Picture tutorial",
+              "pip install", "PictureXinYpicture", ""):
+    assert not re.fullmatch(selector, title), title
+PY
+pass 'PiP float and pin defaults scoped to initial PiP titles'
 cp "$main" "$tmp/managed-main"
 cp "$overlay" "$tmp/managed-overlay"
 for f in "${session_files[@]}"; do
