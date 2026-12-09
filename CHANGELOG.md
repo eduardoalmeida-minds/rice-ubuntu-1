@@ -217,3 +217,9 @@
 
 - Add Firefox-only initial size 368x207 logical px based on upstream seek-bar visibility thresholds, retaining generic float/pin defaults and manual resizing.
 - Add deployment assertions and document the chosen size and actual viewport verification needs. Static checks passed; full deployment and laptop test pending.
+
+## 2026-12-08 — Quick-settings shutdown and sign-out
+
+- Replace the graphical header power-settings shortcut with actual inhibitor-respecting poweroff and add current-login-session sign-out between lock and shutdown.
+- Preserve styling, lock, power-profile/battery settings, native fallback and media menu. Direct clicks only; no new packages or privileged fallback.
+- Exact fingerprint-verified mocked regression excerpts passed; real session/power actions and full integration remain untested.

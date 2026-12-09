@@ -137,3 +137,7 @@ The existing scripts/render-bar.py generator owns all focused-name behavior thro
 80-window-appearance.conf owns the native initial-title float/pin rule for PiP; 40-keybindings.conf still owns the manual float and pin dispatchers. The new rule uses the existing generated overlay and snapshot/restore path. No additional process, package, managed path or window-title listener. Static matching is limited to recognized initial PiP titles; ordinary browser windows are not deliberately matched by class alone.
 
 Firefox PiP sizing is a separate static rule in 80-window-appearance.conf using both initial_class and initial_title and native size 368 207. Generic PiP float/pin remains independent; no new file, service, browser modification or dynamic resize constraints. Existing apply and rollback own the rule.
+
+### Quick-settings session actions
+
+The tracked quick-settings helper's header_actions() provides ordered icon callbacks. The existing bar helper system_action() handles two explicit actions through normal systemd/logind commands: shutdown and termination of the calling login session. The existing async worker bounds execution and prevents concurrent button actions. Neither action is triggered by construction/deployment or added to the native fallback menu. No new managed paths or lifecycle changes; the existing apply/rollback inventories already include both helpers.
