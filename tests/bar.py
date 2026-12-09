@@ -148,7 +148,21 @@ with tempfile.TemporaryDirectory() as tmp:
     with patch.object(h, "run", return_value="") as call:
         assert h.brightness(1, backlight)
         assert call.call_args.args[-3:] == ("backlight", "intel_backlight", "3840")
+    # Never execute real shutdown or session termination in automated tests.
+    for action, expected in (
+        ("shutdown", ("systemctl", "--no-ask-password", "--check-inhibitors=yes", "poweroff")),
+        ("sign-out", ("loginctl", "--no-ask-password", "terminate-session", "")),
+    ):
+        for result in ("", None):
+            with patch.object(h, "run", return_value=result) as call, \
+                 patch.object(h, "launch") as launch:
+                assert h.system_action(action) is (result is not None)
+                call.assert_called_once_with(*expected, timeout=10)
+                launch.assert_not_called()
+    with patch.object(h, "launch", return_value=True) as launch:
+        assert h.system_action("power-settings")
+        launch.assert_called_once_with("gnome-control-center", "power")
     with patch.object(h, "run") as call:
         assert not h.system_action("not-an-action")
         call.assert_not_called()
-print("PASS: focused application rewrites, bar layout, palette, native click menus, spectrum parsing, media capability guards, passive GPU/temperature and logind brightness")
+print("PASS: focused application rewrites, bar layout, palette, native click menus, spectrum parsing, media capability guards, passive GPU/temperature, logind brightness and guarded shutdown/sign-out commands")

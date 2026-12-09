@@ -210,6 +210,17 @@ def settings(panel=None):
     return bar.launch(*args)
 
 
+def header_actions():
+    """Ordered header controls, with only explicit clicks invoking actions."""
+    return (
+        ("\uf030", "Screenshot not configured", None),
+        ("\uf013", "System settings", settings),
+        ("\uf023", "Lock screen", lambda: bar.system_action("lock")),
+        ("\uf08b", "Sign out of this session", lambda: bar.system_action("sign-out")),
+        ("\uf011", "Shut down computer", lambda: bar.system_action("shutdown")),
+    )
+
+
 def load_ui():
     import gi
     gi.require_version("Gtk", "3.0")
@@ -402,12 +413,7 @@ def create_panel(app, ui):
             self.battery.set_size_request(66, 34)
             row.pack_start(self.battery, False, False, 0)
             row.pack_start(Gtk.Box(), True, True, 0)
-            for glyph, tip, action in (
-                ("\uf030", "Screenshot not configured", None),
-                ("\uf013", "System settings", settings),
-                ("\uf023", "Lock screen", lambda: bar.system_action("lock")),
-                ("\uf011", "Power settings", lambda: settings("power")),
-            ):
+            for glyph, tip, action in header_actions():
                 button = self.button(glyph, tip, action, True)
                 button.set_size_request(34, 34)
                 row.pack_start(button, False, False, 0)

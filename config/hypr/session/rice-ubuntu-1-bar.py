@@ -262,6 +262,15 @@ def launch(*args):
 
 
 def system_action(action):
+    # Explicit header clicks only; preserve normal logind policy/inhibitors.
+    # The empty session ID is the invoking process's login session. Do not
+    # terminate the whole user (which could also end SSH/other sessions).
+    if action == "shutdown":
+        return run("systemctl", "--no-ask-password", "--check-inhibitors=yes",
+                   "poweroff", timeout=10) is not None
+    if action == "sign-out":
+        return run("loginctl", "--no-ask-password", "terminate-session",
+                   "", timeout=10) is not None
     commands = {
         "volume-up": ("wpctl", "set-volume", "-l", "1.0", DEFAULT_SINK, "5%+"),
         "volume-down": ("wpctl", "set-volume", "-l", "1.0", DEFAULT_SINK, "5%-"),

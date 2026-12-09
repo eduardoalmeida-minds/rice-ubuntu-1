@@ -98,6 +98,29 @@ else:
     raise AssertionError("Expected failure")
 partial.destroy.assert_called_once()
 
+# Inspect and invoke the exact callbacks used by the header, with no real commands.
+with patch.object(q.bar, "system_action", return_value=True) as action, \
+     patch.object(q, "settings", return_value=True) as settings:
+    header = q.header_actions()
+    assert tuple((glyph, label) for glyph, label, _ in header) == (
+        ("\uf030", "Screenshot not configured"),
+        ("\uf013", "System settings"),
+        ("\uf023", "Lock screen"),
+        ("\uf08b", "Sign out of this session"),
+        ("\uf011", "Shut down computer"),
+    )
+    assert header[0][2] is None
+    action.assert_not_called()
+    settings.assert_not_called()
+    assert header[1][2]()
+    settings.assert_called_once_with()
+    for index, command in ((2, "lock"), (3, "sign-out"), (4, "shutdown")):
+        action.reset_mock()
+        assert header[index][2]()
+        action.assert_called_once_with(command)
+    # No shutdown or logout callback may be routed through settings.
+    settings.assert_called_once_with()
+
 assert q.app_id("session-A") != q.app_id("session-B")
 assert q.app_id("session-A") == q.app_id("session-A")
 with patch.object(q, "run", return_value="Volume: 0.42 [MUTED]"):
@@ -142,4 +165,4 @@ with tempfile.TemporaryDirectory() as tmp:
     (bat / "status").write_text("Charging\n")
     assert q.battery_state(root) == (45, "Charging")
     assert q.battery_label(*q.battery_state(root)) == "\uf0e7 45%"
-print("PASS: quick-settings reference grid, 400ms geometry-only closing, outside-click layers and idempotent dismissal, session identity, live-state parsing, guarded toggles and absolute sliders")
+print("PASS: quick-settings reference grid, 400ms geometry-only closing, outside-click layers and idempotent dismissal, session identity, live-state parsing, guarded toggles, absolute sliders and ordered session/power callbacks")
